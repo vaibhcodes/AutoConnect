@@ -87,10 +87,10 @@ status — Ethernet, portal, and internet, reported separately.
 
 | Platform | Architecture | Get it |
 |:--:|:--:|:--:|
-| 🪟 Windows | x86-64 | [`AutoConnect-Setup.exe`](https://github.com/vaibhcodes/AutoConnect/releases) |
-| 🍎 macOS | Apple silicon | [`AutoConnect-macOS-arm64.pkg`](https://github.com/vaibhcodes/AutoConnect/releases) |
-| 🍎 macOS | Intel | [`AutoConnect-macOS-x86_64.pkg`](https://github.com/vaibhcodes/AutoConnect/releases) |
-| 🐧 Linux | any | [Run from source ↓](#-run-from-source) |
+| 🪟 Windows | x86-64 | [**Download AutoConnect for Windows**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-Setup.exe) |
+| 🍎 macOS | Apple silicon | [**Download AutoConnect for macOS ARM64**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-macOS-arm64.pkg) |
+| 🍎 macOS | Intel | [**Download AutoConnect for macOS Intel**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-macOS-x86_64.pkg) |
+| 🐧 Linux | Any | [Run from source](#-run-from-source) |
 
 </div>
 
