@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="AutoConnect logo">
   <!-- Original AutoConnect geometric mark: two connected link nodes forming a subtle letter A -->
-  <rect x="64" y="64" width="896" height="896" rx="224" fill="#2563EB"/>
+  <rect x="64" y="64" width="896" height="896" rx="224" fill="#131B2B"/>
+  <rect x="88" y="88" width="848" height="848" rx="200" fill="none" stroke="#2F4A63" stroke-width="24"/>
   <!-- Left & right A-legs (network link strokes) -->
-  <line x1="296" y1="736" x2="512" y2="272" stroke="#FFFFFF" stroke-width="84" stroke-linecap="round"/>
-  <line x1="728" y1="736" x2="512" y2="272" stroke="#FFFFFF" stroke-width="84" stroke-linecap="round"/>
+  <line x1="296" y1="736" x2="512" y2="272" stroke="#CFEAE0" stroke-width="84" stroke-linecap="round"/>
+  <line x1="728" y1="736" x2="512" y2="272" stroke="#CFEAE0" stroke-width="84" stroke-linecap="round"/>
   <!-- Crossbar link connecting the two nodes -->
-  <line x1="368" y1="584" x2="656" y2="584" stroke="#60A5FA" stroke-width="64" stroke-linecap="round"/>
+  <line x1="368" y1="584" x2="656" y2="584" stroke="#5B91A3" stroke-width="64" stroke-linecap="round"/>
   <!-- Anchor nodes -->
-  <circle cx="296" cy="736" r="56" fill="#FFFFFF"/>
-  <circle cx="728" cy="736" r="56" fill="#FFFFFF"/>
+  <circle cx="296" cy="736" r="56" fill="#CFEAE0"/>
+  <circle cx="728" cy="736" r="56" fill="#CFEAE0"/>
   <!-- Active apex node -->
-  <circle cx="512" cy="272" r="64" fill="#FFFFFF"/>
+  <circle cx="512" cy="272" r="64" fill="#CFEAE0"/>
 </svg>

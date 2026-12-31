@@ -6,11 +6,10 @@ An original geometric mark representing **connected network nodes forming a subt
 ## Brand Palette
 | Role | Hex | Usage |
 |---|---|---|
-| Primary Blue | `#2563EB` | App icon background, primary CTAs, active highlights |
-| Light Blue | `#60A5FA` | Crossbar link accent, dark-mode primary accent |
-| Dark Navy | `#101828` | Primary text (light mode), deep branding surfaces |
-| White | `#FFFFFF` | Mark strokes/nodes, light surfaces |
-| Success Green | `#22C55E` | Connected state indicator |
+| Midnight Navy | `#131B2B` | App icon background, dark-mode canvas, light-mode sidebar |
+| Steel Slate | `#2F4A63` | Active navigation, borders, light-mode primary buttons |
+| Coastal Teal | `#5B91A3` | Crossbar link accent, dark-mode primary buttons & focus |
+| Seafoam Mint | `#CFEAE0` | Icon mark, dark-mode sidebar text, soft accent washes |
 
 ## Assets
 - Vector master: `assets/branding/autoconnect.svg`

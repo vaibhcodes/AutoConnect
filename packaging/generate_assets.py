@@ -17,11 +17,11 @@ PROJECT_URL = "https://github.com/vaibhcodes/AutoConnect"
 ICON_SIZES = (1024, 512, 256, 128, 64, 32, 16)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
-BLUE = (37, 99, 235, 255)        # #2563EB
-LIGHT_BLUE = (96, 165, 250, 255) # #60A5FA
-NAVY = (16, 24, 40, 255)         # #101828
-WHITE = (255, 255, 255, 255)     # #FFFFFF
-GREEN = (34, 197, 94, 255)       # #22C55E
+NAVY = (19, 27, 43, 255)          # #131B2B Midnight Navy
+SLATE = (47, 74, 99, 255)         # #2F4A63 Steel Slate
+TEAL = (91, 145, 163, 255)        # #5B91A3 Coastal Teal
+MINT = (207, 234, 224, 255)       # #CFEAE0 Seafoam Mint
+WHITE = (255, 255, 255, 255)      # #FFFFFF
 
 
 def normalized_version(value: str) -> tuple[str, tuple[int, int, int, int]]:
@@ -71,9 +71,11 @@ def _render_icon_rgba(size: int) -> bytes:
             if not _inside_rounded_rect(px, py, x0, y0, x1, y1, radius):
                 idx += 4
                 continue
-            color = BLUE
+            color = NAVY
+            if not _inside_rounded_rect(px, py, 88 * scale, 88 * scale, 936 * scale, 936 * scale, 200 * scale):
+                color = SLATE
             if _dist_to_segment(px, py, cx1, cy1, cx2, cy2) <= bar_r:
-                color = LIGHT_BLUE
+                color = TEAL
             if (
                 _dist_to_segment(px, py, lx1, ly1, ax, ay) <= leg_r
                 or _dist_to_segment(px, py, rx1, ry1, ax, ay) <= leg_r
@@ -81,7 +83,7 @@ def _render_icon_rgba(size: int) -> bytes:
                 or math.hypot(px - rx1, py - ry1) <= node_r
                 or math.hypot(px - ax, py - ay) <= apex_r
             ):
-                color = WHITE
+                color = MINT
             out[idx] = color[0]
             out[idx + 1] = color[1]
             out[idx + 2] = color[2]

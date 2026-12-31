@@ -303,7 +303,7 @@ class NavItem:
         elif self._active:
             bg, fg = c["sidebar_active"], c["sidebar_text_active"]
         elif self._hovered:
-            bg, fg = c["sidebar_hover"], c["text"]
+            bg, fg = c["sidebar_hover"], c["sidebar_text_active"]
         else:
             bg, fg = c["sidebar"], c["sidebar_text"]
         self.frame.configure(background=bg, highlightbackground=bg)

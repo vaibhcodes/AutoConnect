@@ -15,13 +15,13 @@ from autoconnect.monitor import AgentMonitor
 from autoconnect.platform_services import SingleInstance, spawn_setup_window
 from autoconnect.state import AgentSnapshot, AgentState, describe_snapshot, load_ui_state
 
-# Tray icon accent palette by logical state
+# Tray icon accent palette by logical state (harmonized with #131B2B / #2F4A63 / #5B91A3 / #CFEAE0)
 TRAY_STATE_COLORS: dict[str, tuple[int, int, int, int]] = {
-    "connected": (6, 118, 71, 255),      # Green
-    "checking": (37, 99, 235, 255),      # Blue
-    "disconnected": (102, 112, 133, 255),  # Slate gray
-    "paused": (181, 71, 8, 255),         # Amber
-    "attention": (180, 35, 24, 255),     # Red
+    "connected": (26, 117, 87, 255),     # Harmonized seafoam-emerald
+    "checking": (91, 145, 163, 255),     # #5B91A3 Coastal Teal
+    "disconnected": (47, 74, 99, 255),   # #2F4A63 Steel Slate
+    "paused": (166, 74, 9, 255),         # Warm amber
+    "attention": (168, 36, 36, 255),     # Restrained red
 }
 
 _ATTENTION_STATES = frozenset({

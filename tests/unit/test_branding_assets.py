@@ -13,9 +13,10 @@ class BrandingAssetsTests(unittest.TestCase):
         self.assertTrue(svg.is_file())
         content = svg.read_text(encoding="utf-8")
         self.assertIn("<svg", content)
-        self.assertIn("#2563EB", content)
-        self.assertIn("#60A5FA", content)
-        self.assertIn("#FFFFFF", content)
+        self.assertIn("#131B2B", content)
+        self.assertIn("#2F4A63", content)
+        self.assertIn("#5B91A3", content)
+        self.assertIn("#CFEAE0", content)
 
     def test_all_png_icons_have_valid_headers_and_dimensions(self) -> None:
         for size in (16, 32, 64, 128, 256, 512, 1024):

@@ -13,13 +13,13 @@ def draw_icon(canvas, name: str, color: str, *, size: int = 18) -> None:
 
     if name == "logo":
         # Geometric connected-nodes mark forming a subtle letter "A".
-        canvas.create_oval(p(1), p(1), p(17), p(17), fill=color, outline="")
-        canvas.create_line(p(5.2), p(12.8), p(9.0), p(4.6), fill="#FFFFFF", width=max(1.5, p(1.7)), capstyle="round")
-        canvas.create_line(p(12.8), p(12.8), p(9.0), p(4.6), fill="#FFFFFF", width=max(1.5, p(1.7)), capstyle="round")
-        canvas.create_line(p(6.4), p(10.2), p(11.6), p(10.2), fill="#93C5FD", width=max(1.2, p(1.2)), capstyle="round")
-        canvas.create_oval(p(4.0), p(11.6), p(6.4), p(14.0), fill="#FFFFFF", outline="")
-        canvas.create_oval(p(11.6), p(11.6), p(14.0), p(14.0), fill="#FFFFFF", outline="")
-        canvas.create_oval(p(7.8), p(3.4), p(10.2), p(5.8), fill="#FFFFFF", outline="")
+        canvas.create_oval(p(1), p(1), p(17), p(17), fill="#131B2B", outline="#5B91A3", width=1.2)
+        canvas.create_line(p(5.2), p(12.8), p(9.0), p(4.6), fill="#CFEAE0", width=max(1.5, p(1.7)), capstyle="round")
+        canvas.create_line(p(12.8), p(12.8), p(9.0), p(4.6), fill="#CFEAE0", width=max(1.5, p(1.7)), capstyle="round")
+        canvas.create_line(p(6.4), p(10.2), p(11.6), p(10.2), fill="#5B91A3", width=max(1.2, p(1.2)), capstyle="round")
+        canvas.create_oval(p(4.0), p(11.6), p(6.4), p(14.0), fill="#CFEAE0", outline="")
+        canvas.create_oval(p(11.6), p(11.6), p(14.0), p(14.0), fill="#CFEAE0", outline="")
+        canvas.create_oval(p(7.8), p(3.4), p(10.2), p(5.8), fill="#CFEAE0", outline="")
     elif name == "overview":
         canvas.create_rectangle(p(2.5), p(2.5), p(8), p(8), outline=color, width=1.4)
         canvas.create_rectangle(p(10), p(2.5), p(15.5), p(8), outline=color, width=1.4)

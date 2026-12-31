@@ -140,9 +140,9 @@ def show_setup_ui(
         enable_dpi_awareness()
 
     ui_state = {} if preview_mode else load_ui_state()
-    stored_theme = theme_override or str(ui_state.get("theme_mode", "system"))
+    stored_theme = theme_override or str(ui_state.get("theme_mode", "dark"))
     if stored_theme not in THEME_MODES:
-        stored_theme = "system"
+        stored_theme = "dark"
 
     configuration_warning = ""
     if preview_mode:
@@ -289,7 +289,7 @@ def show_setup_ui(
         brand,
         text=APP_DISPLAY_NAME,
         background=colors["sidebar"],
-        foreground=colors["text"],
+        foreground=colors["sidebar_text_active"],
         font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 13, "bold"),
     ).pack(side="left")
 
@@ -299,12 +299,12 @@ def show_setup_ui(
     # Bottom sidebar area: version, update indicator, help
     sidebar_footer = tk.Frame(sidebar, background=colors["sidebar"], padx=6)
     sidebar_footer.pack(side="bottom", fill="x")
-    tk.Frame(sidebar_footer, background=colors["border"], height=1).pack(fill="x", pady=(0, 10))
+    tk.Frame(sidebar_footer, background=colors["sidebar_border"], height=1).pack(fill="x", pady=(0, 10))
     version_label = tk.Label(
         sidebar_footer,
         text=f"Version {APP_VERSION}",
         background=colors["sidebar"],
-        foreground=colors["muted"],
+        foreground=colors["sidebar_text"],
         font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 9),
         anchor="w",
     )
@@ -314,7 +314,7 @@ def show_setup_ui(
         sidebar_footer,
         textvariable=update_meta_var,
         background=colors["sidebar"],
-        foreground=colors["muted"],
+        foreground=colors["sidebar_text"],
         font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 9),
         anchor="w",
     ).pack(fill="x", pady=(0, 8))
