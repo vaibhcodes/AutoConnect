@@ -20,6 +20,18 @@ jobs:
         run: ruff check autoconnect wifi_agent.py install.py packaging/generate_assets.py tests
       - name: Compile check
         run: python -m compileall -q autoconnect wifi_agent.py install.py packaging/generate_assets.py
+      - name: Version consistency check
+        run: |
+          python - <<'PY'
+          import re, tomllib
+          from pathlib import Path
+          from autoconnect.constants import APP_VERSION
+          py_ver = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          iss_text = Path("packaging/windows/WiFiAgent.iss").read_text(encoding="utf-8")
+          iss_ver = re.search(r'#define\s+AppVersion\s+"([^"]+)"', iss_text).group(1)
+          assert APP_VERSION == py_ver == iss_ver, f"Version mismatch: code={APP_VERSION}, pyproject={py_ver}, iss={iss_ver}"
+          print(f"Version consistent: {APP_VERSION}")
+          PY
 
   test:
     name: Test (${{ matrix.os }} / Python ${{ matrix.python-version }})
