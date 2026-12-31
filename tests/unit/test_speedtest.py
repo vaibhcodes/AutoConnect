@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import io
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 
 from autoconnect.speedtest import (
     SpeedTestCancelled,

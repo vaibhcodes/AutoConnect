@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-import re
 from typing import Any
 
 from autoconnect.credentials import redact_secrets
@@ -166,7 +166,6 @@ def build_overview_model(
     startup_text = "Enabled at login" if startup_installed else "Disabled"
 
     if loading:
-        empty_row = HealthRowModel("overview", "Checking…", "Pending", "Waiting for status snapshot.", "idle")
         return OverviewViewModel(
             header_subtitle="Checking current connection and agent status…",
             primary_title="Checking connection",

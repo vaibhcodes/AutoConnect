@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
-from datetime import datetime, timezone
-from enum import Enum
 import json
 import os
-from pathlib import Path
 import tempfile
 import threading
 import time
+from dataclasses import asdict, dataclass, replace
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
 from typing import Any
 
 from autoconnect.constants import app_dir, status_path, ui_state_path, wake_path

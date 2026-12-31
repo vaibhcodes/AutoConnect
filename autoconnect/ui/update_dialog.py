@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Callable
 import webbrowser
+from typing import Callable
 
 from autoconnect.speedtest import format_bytes_human
 from autoconnect.ui.theme import typography_scale

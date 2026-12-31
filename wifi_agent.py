@@ -6,10 +6,10 @@ All core implementation now lives under the ``autoconnect`` package.
 
 from __future__ import annotations
 
-from pathlib import Path
 import random
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 from autoconnect import cli as _cli
@@ -25,12 +25,13 @@ from autoconnect import portal as _portal
 from autoconnect import state as _state
 from autoconnect import updater as _updater
 from autoconnect.cli import main, print_status, run_agent, run_doctor, run_packaging_self_test
-from autoconnect.config import AppConfig, portal_authority as _portal_authority, validate_config
+from autoconnect.config import AppConfig, validate_config
+from autoconnect.config import portal_authority as _portal_authority
 from autoconnect.connectivity import (
-    _NoRedirect,
     _fallback_active_interfaces,
     _looks_wired,
     _mac_wireless_interfaces,
+    _NoRedirect,
     active_interfaces,
     internet_available,
     portal_port_open,
@@ -90,7 +91,8 @@ from autoconnect.state import (
     snapshot_process_running,
 )
 from autoconnect.ui.application import show_setup_ui
-from autoconnect.ui.tray import build_tray_image as _tray_image, run_tray
+from autoconnect.ui.tray import build_tray_image as _tray_image
+from autoconnect.ui.tray import run_tray
 from autoconnect.updater import UpdateInfo, _update_asset_name, _version_tuple, check_for_update
 
 __all__ = [

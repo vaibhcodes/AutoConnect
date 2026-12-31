@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from contextlib import AbstractContextManager
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
+from contextlib import AbstractContextManager
+from pathlib import Path
 from typing import Any
 
 from autoconnect.config import load_config, validate_config

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import getpass
-from html import escape as xml_escape
 import os
-from pathlib import Path
 import subprocess
+from html import escape as xml_escape
+from pathlib import Path
 from typing import Any
 
 from autoconnect.constants import APP_NAME, WINDOWS_NO_WINDOW

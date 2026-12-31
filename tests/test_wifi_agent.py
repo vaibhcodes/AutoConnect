@@ -4,14 +4,14 @@ import hashlib
 import io
 import json
 import logging
-from pathlib import Path
 import plistlib
 import sys
 import tempfile
 import types
 import unittest
-from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 import wifi_agent as app
 
@@ -218,7 +218,7 @@ class UpdateTests(unittest.TestCase):
             ):
                 app.install_downloaded_update(installer)
         arguments = popen.call_args.args[0]
-        self.assertEqual(arguments[0], str(installer))
+        self.assertEqual(arguments[0], str(installer.resolve()))
         self.assertIn("/VERYSILENT", arguments)
         self.assertIn("/FORCECLOSEAPPLICATIONS", arguments)
 
@@ -237,7 +237,7 @@ class UpdateTests(unittest.TestCase):
         arguments = run.call_args.args[0]
         self.assertEqual(arguments[0], "osascript")
         self.assertIn("administrator privileges", arguments[2])
-        self.assertEqual(arguments[-1], str(installer))
+        self.assertEqual(arguments[-1], str(installer.resolve()))
 
 
 class PortalTests(unittest.TestCase):

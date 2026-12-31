@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from autoconnect.platform_services.linux import systemd_quote
 from autoconnect.platform_services.windows import scale_px

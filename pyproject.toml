@@ -1,6 +1,6 @@
 [project]
 name = "autoconnect"
-version = "1.1.0"
+version = "1.1.1"
 description = "Cross-platform Sophos/Cyberoam captive-portal automation"
 requires-python = ">=3.10"
 
@@ -10,6 +10,10 @@ line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"wifi_agent.py" = ["F401"]
 
 [tool.ruff.format]
 quote-style = "double"

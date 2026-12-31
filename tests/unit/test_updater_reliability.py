@@ -3,10 +3,10 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 
 from autoconnect.exceptions import UpdateError
 from autoconnect.updater import (

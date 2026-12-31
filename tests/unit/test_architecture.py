@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
 import io
 import json
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from dataclasses import FrozenInstanceError
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import wifi_agent as compat
 from autoconnect import config as cfg_mod
-from autoconnect import constants
+from autoconnect import constants, exceptions
 from autoconnect import diagnostics as diag_mod
-from autoconnect import exceptions
 from autoconnect import monitor as monitor_mod
 from autoconnect import speedtest as speedtest_mod
 from autoconnect import state as state_mod

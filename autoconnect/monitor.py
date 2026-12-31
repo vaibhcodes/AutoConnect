@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import logging
 import os
@@ -10,6 +9,7 @@ import random
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from typing import Any, Callable
 
 from autoconnect.config import load_config, validate_config
@@ -19,10 +19,10 @@ from autoconnect.credentials import get_password
 from autoconnect.logging_config import build_logger
 from autoconnect.portal import PortalClient
 from autoconnect.state import (
-    AgentSnapshot,
-    AgentState,
     DEFAULT_STALE_AFTER_SECONDS,
     STATE_TO_PHASE,
+    AgentSnapshot,
+    AgentState,
     control_path,
     current_process_create_time,
     write_status,

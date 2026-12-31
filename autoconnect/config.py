@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import ipaddress
 import json
-from pathlib import Path
 import re
 import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 from autoconnect.constants import CONFIG_SCHEMA_VERSION, DEFAULT_CONFIG, app_dir, config_path

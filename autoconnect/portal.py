@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import ssl
+import xml.etree.ElementTree as ET
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPSHandler, Request, build_opener
-import xml.etree.ElementTree as ET
 
 from autoconnect.config import portal_authority, validate_ca_bundle
 from autoconnect.constants import APP_NAME

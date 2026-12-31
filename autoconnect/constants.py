@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import os
-from pathlib import Path
 import subprocess
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 # Persisted identifiers are intentionally preserved for backward compatibility
 # with existing WiFi Agent installations, credentials, and startup tasks.
 APP_NAME = "WiFiAgent"
 APP_DISPLAY_NAME = "AutoConnect"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 
 if getattr(sys, "frozen", False):
     try:

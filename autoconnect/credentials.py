@@ -182,7 +182,7 @@ def save_settings_transaction(
 
     try:
         saved_config = config_saver(normalized, expected_revision=expected_revision)
-    except (OSError, ConfigurationError, RuntimeError, ValueError) as exc:
+    except (OSError, ConfigurationError, RuntimeError, ValueError):
         if password_written:
             try:
                 if previous_password_for_same_user is not None:

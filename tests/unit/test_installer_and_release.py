@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import tempfile
-import tomllib
 import unittest
+from pathlib import Path
 
 import install as installer
 from autoconnect.constants import APP_VERSION
@@ -14,8 +13,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 class InstallerAndReleaseTests(unittest.TestCase):
     def test_version_matches_across_code_pyproject_and_iss(self) -> None:
-        pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(pyproject["project"]["version"], APP_VERSION)
+        pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        py_match = re.search(r'^version\s*=\s*"([^"]+)"', pyproject_text, re.MULTILINE)
+        self.assertIsNotNone(py_match)
+        assert py_match is not None
+        self.assertEqual(py_match.group(1), APP_VERSION)
         iss = (REPO_ROOT / "packaging" / "windows" / "WiFiAgent.iss").read_text(encoding="utf-8")
         match = re.search(r'#define\s+AppVersion\s+"([^"]+)"', iss)
         self.assertIsNotNone(match)

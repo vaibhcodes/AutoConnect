@@ -23,7 +23,10 @@ class UiSmokeTests(unittest.TestCase):
             self.skipTest("Tkinter not available in this environment")
 
         for mode in ("light", "dark"):
-            root = tk.Tk()
+            try:
+                root = tk.Tk()
+            except tk.TclError as exc:
+                self.skipTest(f"No graphical display available: {exc}")
             root.withdraw()
             try:
                 colors = get_theme_palette(mode)

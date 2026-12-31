@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import plistlib
 import subprocess
+from pathlib import Path
 
 from autoconnect.constants import log_path
 

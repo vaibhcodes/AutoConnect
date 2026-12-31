@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import argparse
 import math
-from pathlib import Path
 import re
 import struct
 import zlib
+from pathlib import Path
 
 PRODUCT_NAME = "AutoConnect"
 PUBLISHER = "vaibhcodes"

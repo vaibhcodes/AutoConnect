@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 import sys
 import threading
 import time
+from functools import lru_cache
 from typing import Any, Callable
 
 from autoconnect.constants import APP_DISPLAY_NAME, APP_NAME

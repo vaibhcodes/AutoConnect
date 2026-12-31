@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from pathlib import Path
 import sys
 import time
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from autoconnect.config import load_config, save_config, validate_config
@@ -19,14 +19,15 @@ from autoconnect.credentials import (
     save_settings_transaction,
 )
 from autoconnect.diagnostics import build_diagnostics_bundle, format_diagnostics
+from autoconnect.exceptions import SingleInstanceError
 from autoconnect.overview_model import (
     ActivityEvent,
     build_overview_model,
     parse_recent_activity,
 )
 from autoconnect.platform_services import (
-    SingleInstance,
     UI_MUTEX_NAME,
+    SingleInstance,
     consume_ui_focus_request,
     initial_setup_complete,
     install_startup,
@@ -36,15 +37,14 @@ from autoconnect.platform_services import (
     ui_lock_path,
     uninstall_startup,
 )
-from autoconnect.exceptions import SingleInstanceError
 from autoconnect.platform_services.windows import enable_dpi_awareness
 from autoconnect.speedtest import (
     DEFAULT_TRANSFER_MB,
     append_speedtest_history,
     format_bytes_human,
     load_speedtest_history,
-    run_speed_test as execute_speed_test,
 )
+from autoconnect.speedtest import run_speed_test as execute_speed_test
 from autoconnect.state import (
     load_ui_state,
     read_status,
@@ -379,14 +379,10 @@ def show_setup_ui(
     auto_update_var = tk.BooleanVar(value=bool(ui_state.get("auto_update_check", True)))
     log_level_var = tk.StringVar(value=str(ui_state.get("log_level", "INFO")))
     password_hint = tk.StringVar(value=password_hint_text(setup_required=setup_required["value"]))
-    status_title = tk.StringVar(value="Loading agent status…")
-    status_detail = tk.StringVar(value="Waiting for the first status snapshot")
-    runtime_value = tk.StringVar(value="Checking…")
     startup_value = tk.StringVar(value="Checking…")
     ethernet_value = tk.StringVar(value="Not checked")
     portal_value = tk.StringVar(value="Not checked")
     internet_value = tk.StringVar(value="Not checked")
-    last_check_value = tk.StringVar(value="Never")
     feedback_value = tk.StringVar(value="Settings are stored locally; the password remains in the OS credential vault.")
     speedtest_status = tk.StringVar(value="Idle")
     download_value = tk.StringVar(value="—")
@@ -746,7 +742,7 @@ def show_setup_ui(
     remove_button = ttk.Button(
         overview_tab,
         text="Remove from Login" if is_macos else "Remove",
-        command=uninstall,
+        command=lambda: uninstall(),
         style="Danger.TButton",
     )
     update_button = ttk.Button(
@@ -758,8 +754,6 @@ def show_setup_ui(
     speedtest_button = speedtest_refs["speedtest_button"]
     password_entry = settings_refs["password_entry"]
     settings_actions = settings_refs["settings_actions"]
-    diagnostic_text = diagnostic_refs["diagnostic_text"]
-    diagnostic_actions = diagnostic_refs["diagnostic_actions"]
 
     def set_button_state(button, enabled: bool) -> None:
         if not widget_alive():

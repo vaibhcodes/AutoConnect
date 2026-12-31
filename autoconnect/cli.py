@@ -133,8 +133,9 @@ def run_packaging_self_test() -> int:
     """Exercise GUI/runtime imports without opening a window."""
     ensure_dependencies()
     import tkinter
-    from PIL import Image
+
     import pystray
+    from PIL import Image
 
     interpreter = tkinter.Tcl()
     if not interpreter.eval("info patch"):
