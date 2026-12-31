@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant OS as OS Startup / User
+    participant Proc as Monitor / Tray Process
+    participant Lock as SingleInstance Lock
+    participant UI as Dashboard Window
+    participant Status as status.json & control.request
+
+    OS->>Proc: Start (tray or run)
+    Proc->>Lock: Acquire monitor mutex / flock
+    Proc->>Status: Publish STARTING snapshot
+    loop Monitoring Cycle
+        Proc->>Status: Coalesced state + periodic heartbeat
+    end
+    OS->>UI: Open dashboard (setup)
+    UI->>Lock: Acquire UI lock (or send ui-focus.request)
+    UI->>Status: Read snapshot & parse recent activity
+    UI-->>Status: Write control.request (pause/resume/check)
+    UI->>UI: Close window (cancels timers, keeps agent running)
+    OS->>Proc: Quit / SIGTERM
+    Proc->>Status: Publish STOPPING then STOPPED (stopped_at)
+    Proc->>Lock: Release lock

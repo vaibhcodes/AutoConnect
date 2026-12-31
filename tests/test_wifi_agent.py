@@ -454,6 +454,7 @@ class StartupTests(unittest.TestCase):
                 patch.object(app, "load_config", return_value=app.validate_config({"username": "student"})),
                 patch.object(app, "get_password", return_value="secret"),
                 patch.object(app.subprocess, "run", return_value=fake_result),
+                patch("os.getuid", return_value=501, create=True),
             ):
                 app.install_startup()
 

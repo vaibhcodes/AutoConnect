@@ -59,16 +59,22 @@ try {
         "--windowed",
         "--onedir",
         "--name", "AutoConnect",
-        "--icon", (Join-Path $AssetDirectory "wifi-agent.ico"),
+        "--icon", (Join-Path $AssetDirectory "autoconnect.ico"),
         "--version-file", (Join-Path $AssetDirectory "windows-version-info.txt"),
+        "--paths", $RepositoryRoot,
         "--paths", $AssetDirectory,
+        "--collect-submodules", "autoconnect",
         "--collect-submodules", "keyring.backends",
         "--hidden-import", "pystray._win32",
         "--distpath", (Join-Path $BuildRoot "dist"),
         "--workpath", (Join-Path $BuildRoot "work"),
-        "--specpath", (Join-Path $BuildRoot "spec"),
-        "wifi_agent.py"
+        "--specpath", (Join-Path $BuildRoot "spec")
     )
+    $AssetsPath = Join-Path $RepositoryRoot "assets"
+    if (Test-Path $AssetsPath) {
+        $PyInstallerArguments += @("--add-data", "$AssetsPath;assets")
+    }
+    $PyInstallerArguments += "wifi_agent.py"
     & python -m PyInstaller @PyInstallerArguments
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
     $ApplicationExecutable = Join-Path $BuildRoot "dist\AutoConnect\AutoConnect.exe"

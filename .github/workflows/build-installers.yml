@@ -1,65 +1,43 @@
-name: Build and Release Installers
+name: Build Native Installers
 
 on:
-  push:
-    tags:
-      - "v*"
-
+  workflow_call:
+    inputs:
+      version:
+        required: false
+        type: string
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version, for example 1.0.0"
+        description: "Build version, for example 1.0.0"
         required: false
         type: string
 
-permissions:
-  contents: write
-
 jobs:
-  test:
-    name: Test
+  verify:
+    name: Verify
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Install test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install ruff
-
+      - name: Install Ruff
+        run: python -m pip install --upgrade pip ruff
       - name: Run tests
-        run: |
-          python -m unittest discover -s tests -v
-
+        run: python -m unittest discover -s tests -v
       - name: Run Ruff
-        run: |
-          ruff check wifi_agent.py install.py packaging/generate_assets.py tests/test_wifi_agent.py || true
-
+        run: ruff check autoconnect wifi_agent.py install.py packaging/generate_assets.py tests
 
   windows:
     name: Build Windows installer
-    needs: test
+    needs: verify
     runs-on: windows-latest
-
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Resolve version
         id: version
         shell: pwsh
@@ -67,80 +45,43 @@ jobs:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           $Version = $env:REQUESTED_VERSION
-
           if ([string]::IsNullOrWhiteSpace($Version) -and "${{ github.ref_type }}" -eq "tag") {
             $Version = "${{ github.ref_name }}".TrimStart("v")
           }
-
           if ([string]::IsNullOrWhiteSpace($Version)) {
             $Version = (& python -c "import wifi_agent; print(wifi_agent.APP_VERSION)").Trim()
           }
-
-          Write-Host "Building AutoConnect version $Version"
           "version=$Version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-
       - name: Install dependencies
         shell: pwsh
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt -r packaging/requirements-build.txt
-
+        run: python -m pip install --upgrade pip; python -m pip install -r requirements.txt -r packaging/requirements-build.txt
       - name: Build Windows installer
         shell: pwsh
-        env:
-          WIFI_AGENT_VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          .\packaging\windows\build-installer.ps1 -Version "${{ steps.version.outputs.version }}"
-
-      - name: Verify Windows installer
-        shell: pwsh
-        run: |
-          $Installer = "build\windows\installer\AutoConnect-${{ steps.version.outputs.version }}-Windows-x64-Setup.exe"
-
-          if (!(Test-Path $Installer)) {
-            Write-Error "Windows installer was not created: $Installer"
-            exit 1
-          }
-
-          Write-Host "Windows installer found:"
-          Get-Item $Installer
-
-      - name: Upload Windows installer
+        run: .\packaging\windows\build-installer.ps1 -Version "${{ steps.version.outputs.version }}"
+      - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: AutoConnect-Windows-x64
           path: build/windows/installer/*.exe
           if-no-files-found: error
 
-
   macos:
-    name: Build macOS installers
-    needs: test
-
+    name: Build macOS (${{ matrix.architecture }})
+    needs: verify
     strategy:
       fail-fast: false
       matrix:
         include:
           - runner: macos-15
             architecture: arm64
-
           - runner: macos-15-intel
             architecture: x86_64
-
     runs-on: ${{ matrix.runner }}
-
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Resolve version
         id: version
         shell: bash
@@ -148,36 +89,18 @@ jobs:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           VERSION="$REQUESTED_VERSION"
-
           if [[ -z "$VERSION" && "${{ github.ref_type }}" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           fi
-
           if [[ -z "$VERSION" ]]; then
             VERSION="$(python -c 'import wifi_agent; print(wifi_agent.APP_VERSION)')"
           fi
-
-          echo "Building AutoConnect version $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt -r packaging/requirements-build.txt
-
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt -r packaging/requirements-build.txt
       - name: Build macOS installer
-        run: |
-          chmod +x packaging/macos/build-installer.sh
-          ./packaging/macos/build-installer.sh "${{ steps.version.outputs.version }}"
-
-      - name: Verify macOS installers
-        run: |
-          ls -lah build/macos/installer/
-
-          test -f "build/macos/installer/AutoConnect-${{ steps.version.outputs.version }}-macOS-${{ matrix.architecture }}.pkg"
-          test -f "build/macos/installer/AutoConnect-${{ steps.version.outputs.version }}-macOS-${{ matrix.architecture }}.dmg"
-
-      - name: Upload macOS installers
+        run: chmod +x packaging/macos/build-installer.sh && ./packaging/macos/build-installer.sh "${{ steps.version.outputs.version }}"
+      - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: AutoConnect-macOS-${{ matrix.architecture }}
@@ -185,132 +108,3 @@ jobs:
             build/macos/installer/*.pkg
             build/macos/installer/*.dmg
           if-no-files-found: error
-
-
-  release:
-    name: Publish GitHub Release
-    needs:
-      - windows
-      - macos
-    if: always() && (needs.windows.result == 'success' || needs.macos.result == 'success')
-
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download Windows artifact
-        if: needs.windows.result == 'success'
-        uses: actions/download-artifact@v4
-        with:
-          name: AutoConnect-Windows-x64
-          path: dist
-
-      - name: Download macOS ARM64 artifact
-        if: needs.macos.result == 'success'
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: AutoConnect-macOS-arm64
-          path: dist
-
-      - name: Download macOS Intel artifact
-        if: needs.macos.result == 'success'
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: AutoConnect-macOS-x86_64
-          path: dist
-
-      - name: Resolve release version
-        id: release
-        shell: bash
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-          WINDOWS_VERSION: ${{ needs.windows.outputs.version }}
-        run: |
-          VERSION="$REQUESTED_VERSION"
-
-          if [[ -z "$VERSION" && "${{ github.ref_type }}" == "tag" ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
-
-          if [[ -z "$VERSION" ]]; then
-            VERSION="$WINDOWS_VERSION"
-          fi
-
-          if [[ -z "$VERSION" ]]; then
-            VERSION="$(python3 -c 'import wifi_agent; print(wifi_agent.APP_VERSION)')"
-          fi
-
-          TAG="v$VERSION"
-
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
-          echo "Release version: $VERSION"
-          echo "Release tag: $TAG"
-
-      - name: Show downloaded files
-        shell: bash
-        run: |
-          echo "Files downloaded from build jobs:"
-          find dist -maxdepth 2 -type f -print
-
-      - name: Create stable download filenames
-        shell: bash
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -e
-
-          if [[ -f "dist/AutoConnect-${VERSION}-Windows-x64-Setup.exe" ]]; then
-            cp "dist/AutoConnect-${VERSION}-Windows-x64-Setup.exe" \
-               "dist/AutoConnect-Setup.exe"
-          fi
-
-          if [[ -f "dist/AutoConnect-${VERSION}-macOS-arm64.pkg" ]]; then
-            cp "dist/AutoConnect-${VERSION}-macOS-arm64.pkg" \
-               "dist/AutoConnect-macOS-arm64.pkg"
-          fi
-
-          if [[ -f "dist/AutoConnect-${VERSION}-macOS-x86_64.pkg" ]]; then
-            cp "dist/AutoConnect-${VERSION}-macOS-x86_64.pkg" \
-               "dist/AutoConnect-macOS-x86_64.pkg"
-          fi
-
-          echo "Release assets:"
-          ls -lah dist
-
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-          VERSION: ${{ steps.release.outputs.version }}
-        shell: bash
-        run: |
-          set -e
-
-          NOTES_FILE=".github/release-notes/$TAG.md"
-
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists."
-            gh release upload "$TAG" dist/* --clobber
-          else
-            if [[ -f "$NOTES_FILE" ]]; then
-              gh release create "$TAG" \
-                dist/* \
-                --title "AutoConnect $VERSION" \
-                --notes-file "$NOTES_FILE"
-            else
-              gh release create "$TAG" \
-                dist/* \
-                --title "AutoConnect $VERSION" \
-                --generate-notes
-            fi
-          fi
-
-          echo "Release published successfully."
-
-          gh release view "$TAG"

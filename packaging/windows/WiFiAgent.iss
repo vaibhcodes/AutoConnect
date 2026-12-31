@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef BuildRoot
   #define BuildRoot "..\..\build\windows"
@@ -29,7 +29,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename=AutoConnect-{#AppVersion}-Windows-x64-Setup
-SetupIconFile={#BuildRoot}\assets\wifi-agent.ico
+SetupIconFile={#BuildRoot}\assets\autoconnect.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2
 SolidCompression=yes

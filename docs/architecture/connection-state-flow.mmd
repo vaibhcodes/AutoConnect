@@ -1,0 +1,23 @@
+flowchart TD
+    Start(["STARTING"]) --> Pause{"Paused?"}
+    Pause -- Yes --> Paused(["PAUSED"])
+    Pause -- No --> Cfg{"Valid config & vault?"}
+    Cfg -- No --> CfgReq(["CONFIGURATION_REQUIRED"])
+    Cfg -- Yes --> Eth{"Ethernet active?"}
+    Eth -- No --> WaitEth(["WAITING_FOR_ETHERNET"])
+    Eth -- Yes --> Port{"Portal reachable?"}
+    Port -- No --> Unreach(["PORTAL_UNREACHABLE"])
+    Port -- Yes --> KA{"Keep-alive valid?"}
+    KA -- Yes --> Probe1{"Internet probe OK?"}
+    Probe1 -- Yes --> Online(["INTERNET_AVAILABLE"])
+    Probe1 -- No --> Inconcl(["INTERNET_INCONCLUSIVE"])
+    KA -- No --> Probe2{"Internet already OK?"}
+    Probe2 -- Yes --> Online
+    Probe2 -- No --> Backoff{"Retry backoff active?"}
+    Backoff -- Yes --> Retry(["RETRY_WAIT"])
+    Backoff -- No --> AuthReq(["AUTHENTICATION_REQUIRED"])
+    AuthReq --> Login{"Portal login accepted?"}
+    Login -- Yes --> Active(["SESSION_ACTIVE"]) --> Probe3{"Post-login probe OK?"}
+    Probe3 -- Yes --> Online
+    Probe3 -- No --> Inconcl
+    Login -- No --> Retry

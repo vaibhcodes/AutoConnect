@@ -1,325 +1,147 @@
-<div align="center">
+# AutoConnect
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2563EB,100:16181D&height=200&section=header&text=AutoConnect&fontSize=60&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Set%20it%20once.%20Never%20touch%20the%20captive%20portal%20again.&descAlignY=58&descSize=18" width="100%"/>
+**Reliable Ethernet connectivity monitoring and authorized captive portal session management.**
 
-<a href="https://github.com/vaibhcodes/AutoConnect/releases">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&duration=2500&pause=900&color=2563EB&center=true&vCenter=true&width=600&lines=Detects+the+Ethernet+link...;Checks+the+Sophos%2FCyberoam+portal...;Logs+in+automatically...;Confirms+real+internet+access...;You+never+open+a+login+page+again." alt="Typing SVG" />
-</a>
+AutoConnect is a cross-platform desktop utility for wired networks protected by a Sophos or Cyberoam captive portal. It monitors physical Ethernet availability, portal reachability, authorized session status, and internet connectivity as independent signals, and re-authenticates only when required.
 
-<br/>
+## Downloads
 
-[![Repository](https://img.shields.io/badge/repo-vaibhcodes%2FAutoConnect-2563EB?style=for-the-badge&logo=github&logoColor=white&labelColor=16181D)](https://github.com/vaibhcodes/AutoConnect)
-[![Release](https://img.shields.io/badge/release-v1.0.0-2563EB?style=for-the-badge&labelColor=16181D)](https://github.com/vaibhcodes/AutoConnect/releases)
-[![Python](https://img.shields.io/badge/python-3.10%2B-2563EB?style=for-the-badge&logo=python&logoColor=white&labelColor=16181D)](#-run-from-source)
-<br/>
-[![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macos%20%7C%20linux-16181D?style=for-the-badge&labelColor=16181D)](#-downloads)
-[![License](https://img.shields.io/badge/license-see%20repo-98A2B3?style=for-the-badge&labelColor=16181D)](#)
+| Platform | Architecture | Source |
+|---|---|---|
+| Windows | x64 | [Releases](https://github.com/vaibhcodes/AutoConnect/releases) (`AutoConnect-Setup.exe`) |
+| macOS | Apple Silicon (`arm64`) | [Releases](https://github.com/vaibhcodes/AutoConnect/releases) (`AutoConnect-macOS-arm64.pkg` / `.dmg`) |
+| macOS | Intel (`x86_64`) | [Releases](https://github.com/vaibhcodes/AutoConnect/releases) (`AutoConnect-macOS-x86_64.pkg` / `.dmg`) |
+| Linux | Source / CLI | See [Source Installation](#source-installation) |
 
-<p>
-📂 <a href="https://github.com/vaibhcodes/AutoConnect"><b>github.com/vaibhcodes/AutoConnect</b></a>
-&nbsp;·&nbsp;
-🏷️ Current release: <a href="https://github.com/vaibhcodes/AutoConnect/releases"><b>v1.0.0</b></a>
-</p>
+> Native installers are not currently signed with a Windows Authenticode certificate or Apple Developer ID. See [docs/release-policy.md](docs/release-policy.md).
 
-</div>
+## Key Capabilities
 
-<br/>
+- **Explicit 14-state monitoring engine** separating Ethernet link, configured adapter, portal reachability, authorized session state, internet connectivity, and agent health.
+- **Verified HTTPS by default** (`schema_version = 2`) with explicit PEM CA bundle support and refusal to submit passwords over unprotected `http://`.
+- **Recoverable credential transactions** backed by the OS credential vault (`keyring`) with rollback on failed configuration writes.
+- **Bounded background `TaskManager`** keeping the Tkinter UI responsive with operation-specific loading states and clean shutdown.
+- **Light, Dark, and System themes** with verified WCAG AA contrast ratios and a clean left navigation sidebar.
+- **Guided 3-step onboarding** decoupling account setup from optional login-time startup.
+- **Accurate on-demand speed test** measuring 1-byte HTTP time-to-first-byte (TTFB) separately from post-TTFB download throughput, with cooperative cancellation and enforced byte limits.
+- **Structured diagnostics** with bounded EOF log tailing, search/severity filtering, contextual troubleshooting, and centralized secret/path redaction.
+- **Verified in-app updates** restricted to trusted GitHub HTTPS URLs/redirects with pre-execution SHA-256 re-verification.
 
-> **AutoConnect** is a small background agent for networks stuck behind a Sophos or
-> Cyberoam captive portal. It watches your Ethernet link, tells the difference
-> between *"portal reachable"*, *"portal session alive"*, and *"internet actually
-> works"* — then logs you back in the moment it's needed, without you lifting a
-> finger.
+## Supported Platforms
 
-<br/>
+See the full evidence-based [docs/compatibility-matrix.md](docs/compatibility-matrix.md).
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:16181D,100:16181D&height=3&width=1000" width="100%"/>
-</div>
+- **Windows 10/11 (x64):** Dashboard, Task Scheduler startup, Credential Manager, Per-Monitor v2 DPI awareness, notification-area tray icon.
+- **macOS (arm64 / x86_64):** Dashboard, LaunchAgent startup, Keychain, menu-bar icon, native shortcuts (`Cmd-S`, `Cmd-W`, `Cmd-,`).
+- **Linux:** Source installation, CLI-only operation, `systemd --user` service, Secret Service keyring. Desktop tray and binary auto-updates are **not** supported on Linux.
 
-## 🧭 Jump to
+## Quick Start
 
-<div align="center">
+1. Install AutoConnect from a native installer or run from source (`./install.sh` or `.\install.ps1`).
+2. Follow the 3-step **Welcome → Connection → Verify & Finish** onboarding flow.
+3. Configure your portal hostname, port, HTTPS certificate settings, and credentials.
+4. Optionally enable automatic start at login.
 
-[`Why`](#-why-autoconnect) · [`Downloads`](#-downloads) · [`Quick start`](#-quick-start) · [`How it thinks`](#-how-it-thinks) · [`Dashboard`](#-dashboard--tray) · [`Speed test`](#-built-in-speed-test) · [`CLI`](#-command-line) · [`Security`](#-security-model) · [`Dev`](#-run-from-source) · [`Troubleshooting`](#-troubleshooting)
+## Application Architecture
 
-</div>
+Editable Mermaid sources live under [`docs/architecture/`](docs/architecture/).
 
-<br/>
-
-## 💡 Why AutoConnect
-
-Most captive-portal networks share the same annoyance: the session silently
-expires, and you don't find out until a page fails to load. AutoConnect closes
-that gap.
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-### 🔌 Notices instantly
-Watches the physical Ethernet link and the portal's reachability separately —
-no guesswork about *what* actually broke.
-
-</td>
-<td width="33%" valign="top">
-
-### 🔐 Logs back in for you
-Restores the authenticated session and sends portal keep-alives, only when a
-login is actually required.
-
-</td>
-<td width="33%" valign="top">
-
-### 🚦 Tells you the truth
-A live dashboard, tray/menu-bar icon, and CLI all report the *same* atomic
-status — Ethernet, portal, and internet, reported separately.
-
-</td>
-</tr>
-</table>
-
-<br/>
-
-## 📦 Downloads
-
-<div align="center">
-
-| Platform | Architecture | Get it |
-|:--:|:--:|:--:|
-| 🪟 Windows | x86-64 | [**Download AutoConnect for Windows**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-Setup.exe) |
-| 🍎 macOS | Apple silicon | [**Download AutoConnect for macOS ARM64**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-macOS-arm64.pkg) |
-| 🍎 macOS | Intel | [**Download AutoConnect for macOS Intel**](https://github.com/vaibhcodes/AutoConnect/releases/latest/download/AutoConnect-macOS-x86_64.pkg) |
-| 🐧 Linux | Any | [Run from source](#-run-from-source) |
-
-</div>
-
-> [!IMPORTANT]
-> Installers built from this repository aren't signed with a Windows or Apple
-> Developer ID yet. Windows may flag an unknown publisher, and macOS will ask
-> you to approve the app once under **System Settings → Privacy & Security →
-> Open Anyway**. Every in-app update is still SHA-256 verified before it runs.
-
-<br/>
-
-## ⚡ Quick start
-
-```
-1. Download the installer for your OS
-2. Run it
-3. Enter your portal username/roll number + password
-4. Confirm the portal address (auto-detected in most cases)
-5. Click "Test Connection"
-6. Save & install — AutoConnect now starts quietly at every login
+```mermaid
+flowchart TB
+    UI["Desktop UI & Tray (autoconnect/ui)"] --> Tasks["Bounded TaskManager"]
+    Tasks --> Core["Core Services (config, credentials, speedtest, diagnostics, updater)"]
+    Tray["System Tray / Menu Bar"] --> Monitor["AgentMonitor (14-state machine)"]
+    Monitor --> Portal["Sophos/Cyberoam Client"]
+    Monitor --> State["Atomic State Snapshots"]
+    Core --> Platform["Platform Services (Windows / macOS / Linux)"]
 ```
 
-That's it. The dashboard only shows the setup screen once; after that, it
-opens straight to live status.
+See:
+- [docs/architecture/system-architecture.mmd](docs/architecture/system-architecture.mmd)
+- [docs/architecture/connection-state-flow.mmd](docs/architecture/connection-state-flow.mmd)
+- [docs/architecture/lifecycle.mmd](docs/architecture/lifecycle.mmd)
 
-<br/>
+## Speed Test Methodology
 
-## 🧠 How it thinks
+- User-initiated only (never runs in the background).
+- Reads 1 initial byte to measure **HTTP time-to-first-byte (TTFB)** — explicitly not ICMP ping.
+- Computes download throughput (Mbps) strictly over bytes transferred after TTFB.
+- Enforces configurable sample sizes (`5 MB`, `10 MB`, `25 MB`), connection timeout, overall deadline, and cooperative cancellation.
+- Rejects HTML captive-portal redirects, empty responses, and truncated transfers.
 
-AutoConnect never logs in blindly — every cycle runs the same conservative
-decision chain before touching the portal:
+## Privacy & Credential Handling
 
-```
-   Ethernet up? ──no──▶ report "disconnected", wait
-       │ yes
-       ▼
-   Portal reachable? ──no──▶ report "portal unreachable", wait
-       │ yes
-       ▼
-   Session already valid OR internet already works? ──yes──▶ stay idle
-       │ no
-       ▼
-   Log in, then verify — publish one atomic status snapshot
-```
+See [docs/security.md](docs/security.md) for full details.
 
-A confirmed portal session is always shown as **Connected**, even if a public
-probe is blocked or inconclusive — so a working background login never *looks*
-broken.
+- Passwords are stored only in the OS credential vault under the preserved service identifier `WiFi Agent`.
+- Persisted app data remains under `WiFiAgent` for seamless upgrade compatibility.
+- Centralized redaction strips passwords, Bearer tokens, URL credentials, sensitive query parameters, and home-directory usernames from logs and diagnostics exports.
 
-<br/>
+## CLI Reference
 
-## 🖥️ Dashboard & tray
+Invoke via `python -m autoconnect <command>` (or `./install.sh <command>` / `install.cmd <command>`):
 
-<table>
-<tr><td width="50%" valign="top">
-
-**Overview** — live Ethernet / portal / internet status, agent + startup
-health, one-click *Check now*.
-
-**Settings** — credentials, portal address, interface override, check
-interval, retry backoff.
-
-**Speed Test** — see below ↓
-
-**Diagnostics** — sanitized status snapshot and recent logs, ready to paste
-into a bug report. Never includes your password.
-
-</td><td width="50%" valign="top">
-
-From the **Windows tray** or **macOS menu bar**:
-
-- ✅ current status at a glance
-- 🔁 check & log in now
-- ⏸️ pause / resume monitoring
-- ⬆️ check for updates
-- ⚙️ settings & diagnostics
-- 📄 open logs
-- 🚪 quit until next login
-
-</td></tr>
-</table>
-
-<br/>
-
-## 📶 Built-in speed test
-
-AutoConnect can tell you the portal is *connected* — but "connected" and
-"fast" aren't the same thing. The **Speed Test** tab downloads a short sample
-and reports:
-
-- **Download speed** (Mbps)
-- **Latency** (time to first byte, ms)
-- **Last tested** time
-
-No separate site, no browser tab — one click, right next to the rest of your
-connection status.
-
-<br/>
-
-## ⌨️ Command line
-
-<details>
-<summary><b>Expand for the full CLI reference</b></summary>
-
-<br/>
-
-POSIX: `./install.sh <command>` · Windows: `install.cmd <command>`
-
-| Command | What it does |
+| Command | Description |
 |---|---|
-| `setup` | Open credentials and connection settings |
-| `run` | Run the monitor interactively |
-| `run --once` | Perform one connection-and-login cycle |
-| `check` | Ask the running agent to check immediately |
-| `status` | Show live state and recent logs |
+| `setup [--pane <name>] [--preview]` | Open dashboard (`overview`, `connection`, `speedtest`, `diagnostics`, `preferences`) or fixture preview mode |
+| `run [--once]` | Run background monitor interactively or for a single cycle |
+| `tray` | Run the Windows notification-area or macOS menu-bar manager |
+| `check` | Request an immediate connectivity check from the running agent |
+| `install` / `uninstall` | Install or remove the per-user login startup service |
+| `status [--json] [--logs N]` | Display effective state, freshness, and recent log entries |
 | `doctor` | Validate config, credential vault, startup, and interfaces |
-| `open-logs` | Open the log location |
-| `install` | Install or repair login-time monitoring |
-| `uninstall` | Remove login-time monitoring — settings and credentials stay |
+| `open-logs` | Open the log file location |
 
-```sh
-./install.sh doctor
-./install.sh status
-```
+## Source Installation & Development Setup
 
-</details>
+Requires Python **3.10+**.
 
-<br/>
-
-## 🔒 Security model
-
-<details>
-<summary><b>Expand for storage and verification details</b></summary>
-
-<br/>
-
-| Data | Where it lives |
-|---|---|
-| Password | OS credential vault (Credential Manager / Keychain / Secret Service) |
-| Username & connection settings | Per-user `WiFiAgent/config.json` |
-| Runtime status | Per-user `WiFiAgent/status.json` |
-| Logs | Per-user `WiFiAgent/agent.log`, rotated |
-| Verified update installers | Per-user `WiFiAgent/updates/` |
-
-> The on-disk folder is still named `WiFiAgent` for compatibility with
-> existing installs — only the app's display name changed to **AutoConnect**.
-
-- Passwords are **never** written to config, status, diagnostics, or logs.
-- Portal responses are sanitized before logging.
-- Public connectivity checks reject captive-portal redirects and keep normal
-  TLS verification; relaxed TLS applies **only** to the configured portal,
-  and only if you enable it.
-- Updates must come from a trusted GitHub HTTPS URL and match a published
-  SHA-256 digest before the installer ever runs. Partial/failed downloads are
-  deleted, never executed.
-- AutoConnect starts **after** login, not at pre-login boot — OS credential
-  vaults usually aren't unlocked that early anyway.
-
-</details>
-
-<br/>
-
-## 🛠️ Run from source
-
-<details>
-<summary><b>Expand for setup, tests, and build instructions</b></summary>
-
-<br/>
-
-**Requirements:** Python 3.10+, an unlocked OS credential vault, and
-`python3-tk` on Linux distros that split Tk out separately.
-
-```sh
+```bash
 # macOS / Linux
 ./install.sh
 
-# Windows
+# Windows PowerShell
 .\install.ps1
 ```
 
-**Run tests** (no runtime deps needed):
+Install optional runtime/dev tools for local development:
 
-```sh
-python -m unittest discover -s tests -v
-```
-
-**Lint** (same version as CI):
-
-```sh
-python -m pip install ruff==0.15.17
-ruff check wifi_agent.py install.py packaging/generate_assets.py tests/test_wifi_agent.py
-```
-
-**Build native installers** (must run on the target OS — no cross-compiling):
-
-```sh
+```bash
 python -m pip install -r requirements.txt -r packaging/requirements-build.txt
-
-# Windows (needs Inno Setup 6/7)
-.\packaging\windows\build-installer.ps1
-
-# macOS
-./packaging/macos/build-installer.sh
 ```
 
-Outputs land in `build/windows/installer` and `build/macos/installer`. Every
-native build runs the frozen app's runtime self-test before packaging.
+## Testing
 
-</details>
+```bash
+# Run full unit, integration, and headless UI smoke suite
+python -m unittest discover -s tests -v
 
-<br/>
+# Run repeatable mocked performance benchmark
+python scripts/benchmark.py
+```
 
-## 🧩 Troubleshooting
+Linting and coverage configuration are centralized in [pyproject.toml](pyproject.toml).
 
-| Symptom | Try this |
-|---|---|
-| macOS blocks the app | **System Settings → Privacy & Security → Open Anyway**, then relaunch |
-| Windows flags "unknown publisher" | Confirm the download came from this repo's Releases page |
-| No Ethernet interface detected | Plug in, hit **Refresh**, or pick the adapter manually in Settings |
-| Portal reachable but not connected | Re-enter credentials → **Save** → **Check Now** |
-| Portal connected, internet unavailable | Session is valid — check **Diagnostics** for upstream/probe issues |
-| Update verification fails | Retry; the rejected file is never executed and is cleaned up |
-| Agent not running | **Install / repair**, or run `doctor` from the CLI |
+## Troubleshooting
 
-<br/>
+- **Stale status shown:** Open **Diagnostics** or run `python -m autoconnect doctor`.
+- **Certificate verification error:** Obtain your administrator's PEM CA certificate and set **Connection → Certificate trust → CA bundle (PEM)**.
+- **Portal reachable but internet inconclusive:** The portal session is authenticated; public connectivity probes may be blocked on your network.
+- **Missing startup registration:** Toggle **Start AutoConnect automatically at login** in **Preferences**, or click **Start / repair agent** on **Overview**.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:16181D,100:2563EB&height=120&section=footer" width="100%"/>
+## Known Limitations
 
-Built for wired networks that just want to work. ⭐ if it saved you a login screen.
+- Native Windows/macOS code signing and notarization certificates are not currently configured.
+- Linux desktop tray and automatic binary updates are not implemented.
+- Screenshots and demo video assets are documented in [docs/assets/README.md](docs/assets/README.md) and pending capture on an interactive desktop with capture tooling.
 
-</div>
+## Contributing
+
+1. Inspect existing implementations and documentation under `docs/`.
+2. Preserve backward compatibility with `WiFiAgent` data directories and `WiFi Agent` keyring entries.
+3. Add regression tests for every bug fix or behavior change.
+4. Ensure `python -m unittest discover -s tests` passes before opening a pull request.
+
+## License
+
+No license file is currently present in this repository.

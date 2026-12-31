@@ -1,0 +1,48 @@
+flowchart TB
+    subgraph UI["Desktop UI & Tray (autoconnect/ui)"]
+        App["Dashboard & Sidebar (application.py)"]
+        Tray["System Tray / Menu Bar (tray.py)"]
+        Tasks["Bounded TaskManager (tasks.py)"]
+    end
+
+    subgraph Core["Core Services (autoconnect)"]
+        Monitor["AgentMonitor (monitor.py)"]
+        Config["Config & Schema v2 (config.py)"]
+        Creds["OS Credential Vault (credentials.py)"]
+        State["State Machine & Atomic Snapshots (state.py)"]
+        Net["Connectivity Probes (connectivity.py)"]
+        Portal["Sophos/Cyberoam Client (portal.py)"]
+        Speed["Speed Test Service (speedtest.py)"]
+        Diag["Diagnostics & Redaction (diagnostics.py / redaction.py)"]
+        Upd["Update Manager (updater.py)"]
+    end
+
+    subgraph Platform["Platform Services (autoconnect/platform_services)"]
+        Win["Windows: Mutex, Task Scheduler, DPI v2"]
+        Mac["macOS: LaunchAgent, Wireless Ports"]
+        Lin["Linux: systemd user unit, sysfs"]
+    end
+
+    App --> Tasks
+    Tasks --> Config
+    Tasks --> Creds
+    Tasks --> Speed
+    Tasks --> Diag
+    Tasks --> Upd
+    App --> State
+    Tray --> Monitor
+    Tray --> State
+    Monitor --> Config
+    Monitor --> Creds
+    Monitor --> Net
+    Monitor --> Portal
+    Monitor --> State
+    Config --> Creds
+    Config --> State
+    Diag --> State
+    Diag --> Platform
+    App --> Platform
+    Tray --> Platform
+    Platform --> Win
+    Platform --> Mac
+    Platform --> Lin

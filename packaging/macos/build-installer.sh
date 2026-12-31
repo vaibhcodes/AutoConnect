@@ -29,16 +29,21 @@ PYINSTALLER_ARGUMENTS=(
     --windowed
     --onedir
     --name "AutoConnect"
-    --icon "$ASSET_DIRECTORY/wifi-agent.icns"
+    --icon "$ASSET_DIRECTORY/autoconnect.icns"
     --osx-bundle-identifier "com.vaibhcodes.autoconnect"
     --target-architecture "$ARCHITECTURE"
+    --paths "$REPOSITORY_ROOT"
     --paths "$ASSET_DIRECTORY"
+    --collect-submodules autoconnect
     --collect-submodules keyring.backends
     --hidden-import pystray._darwin
     --distpath "$BUILD_ROOT/dist"
     --workpath "$BUILD_ROOT/work"
     --specpath "$BUILD_ROOT/spec"
 )
+if [[ -d "$REPOSITORY_ROOT/assets" ]]; then
+    PYINSTALLER_ARGUMENTS+=(--add-data "$REPOSITORY_ROOT/assets:assets")
+fi
 if [[ -n "${MACOS_APP_SIGNING_IDENTITY:-}" ]]; then
     PYINSTALLER_ARGUMENTS+=(--codesign-identity "$MACOS_APP_SIGNING_IDENTITY")
 fi
