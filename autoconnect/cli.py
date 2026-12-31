@@ -132,10 +132,16 @@ def run_doctor() -> int:
 def run_packaging_self_test() -> int:
     """Exercise GUI/runtime imports without opening a window."""
     ensure_dependencies()
+    import importlib
     import tkinter
 
     import pystray
     from PIL import Image
+
+    if sys.platform == "win32":
+        importlib.import_module("keyring.backends.Windows")
+    elif sys.platform == "darwin":
+        importlib.import_module("keyring.backends.macOS")
 
     interpreter = tkinter.Tcl()
     if not interpreter.eval("info patch"):
@@ -152,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     setup_parser = subparsers.add_parser("setup", help="open the credential/settings window")
     setup_parser.add_argument(
         "--pane",
-        choices=("overview", "general", "settings", "connection", "speedtest", "diagnostics", "preferences"),
+        choices=("overview", "general", "settings", "connection", "diagnostics", "preferences"),
         help="open a specific settings pane",
     )
     setup_parser.add_argument("--check-updates", action="store_true", help=argparse.SUPPRESS)

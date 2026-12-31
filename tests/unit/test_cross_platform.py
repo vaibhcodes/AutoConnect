@@ -20,12 +20,15 @@ class CrossPlatformCompatibilityTests(unittest.TestCase):
         self.assertEqual(systemd_quote('/opt/Auto Connect/bin'), '"/opt/Auto Connect/bin"')
         self.assertEqual(systemd_quote('a"b\\c'), '"a\\"b\\\\c"')
 
-    def test_speedtest_pane_registered_in_all_navigation_maps(self) -> None:
-        self.assertIn("speedtest", VALID_PANES)
+    def test_core_panes_registered_in_all_navigation_maps(self) -> None:
+        self.assertIn("overview", VALID_PANES)
+        self.assertIn("connection", VALID_PANES)
+        self.assertIn("diagnostics", VALID_PANES)
         self.assertIn("preferences", VALID_PANES)
-        self.assertEqual(PANE_TITLES["speedtest"], "Speed Test")
-        self.assertEqual(normalize_pane_name("speedtest"), "speedtest")
-        self.assertEqual(normalize_pane_name("SpeedTest"), "speedtest")
+        self.assertNotIn("speedtest", VALID_PANES)
+        self.assertEqual(PANE_TITLES["overview"], "Home")
+        self.assertEqual(normalize_pane_name("home"), "overview")
+        self.assertEqual(normalize_pane_name("speedtest"), "overview")
 
     def test_non_ascii_and_spaced_paths_handled(self) -> None:
         path = Path("C:/Users/José García/My App/config.json")

@@ -14,32 +14,7 @@ from autoconnect import config as cfg_mod
 from autoconnect import constants, exceptions
 from autoconnect import diagnostics as diag_mod
 from autoconnect import monitor as monitor_mod
-from autoconnect import speedtest as speedtest_mod
 from autoconnect import state as state_mod
-
-
-class FakeSpeedResponse:
-    def __init__(self, chunks: list[bytes]):
-        self._chunks = list(chunks)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback) -> None:
-        return None
-
-    def read(self, size: int = -1) -> bytes:
-        if not self._chunks:
-            return b""
-        return self._chunks.pop(0)
-
-
-class FakeSpeedOpener:
-    def __init__(self, chunks: list[bytes]):
-        self._chunks = chunks
-
-    def open(self, request, timeout: float):
-        return FakeSpeedResponse(self._chunks)
 
 
 class ArchitectureUnitTests(unittest.TestCase):
@@ -116,18 +91,6 @@ class ArchitectureUnitTests(unittest.TestCase):
         self.assertTrue(monitor.check_once())
         self.assertEqual(monitor.current_snapshot().phase, "online")
         self.assertTrue(published)
-
-    def test_speedtest_module_calculates_mbps_and_latency(self) -> None:
-        times = iter([10.0, 10.1, 11.1])
-        opener = FakeSpeedOpener([b"a" * 125_000, b""])
-        result = speedtest_mod.run_speed_test(
-            opener=opener,
-            clock=lambda: next(times),
-            max_bytes=125_000,
-        )
-        self.assertEqual(result.bytes_received, 125_000)
-        self.assertAlmostEqual(result.latency_seconds, 0.1, places=4)
-        self.assertAlmostEqual(result.mbps, 1.0, places=3)
 
     def test_diagnostics_tail_reads_bounded_lines(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -53,6 +53,36 @@ try {
     & python "packaging\generate_assets.py" --version $Version --output-dir $AssetDirectory
     if ($LASTEXITCODE -ne 0) { throw "Could not generate installer assets." }
 
+    $ExcludedModules = @(
+        "unittest", "pydoc", "doctest", "pdb", "bdb", "difflib",
+        "sqlite3", "xmlrpc", "turtle", "turtledemo", "lib2to3",
+        "ensurepip", "venv", "idlelib", "curses", "multiprocessing",
+        "asyncio", "ftplib", "imaplib", "poplib", "smtplib", "nntplib",
+        "telnetlib", "cgi", "cgitb", "mailbox", "tarfile", "decimal",
+        "fractions", "statistics", "cProfile", "profile", "pstats",
+        "timeit", "trace", "test", "tkinter.test", "tkinter.tix",
+        "setuptools", "pkg_resources", "pip", "wheel", "distutils",
+        "keyring.backends.SecretService", "keyring.backends.kwallet",
+        "keyring.backends.macOS", "keyring.backends.chainer",
+        "keyring.backends.libsecret",
+        "PIL.ImageTk", "PIL.ImageQt", "PIL.ImageShow", "PIL.ImageEnhance",
+        "PIL.ImageFilter", "PIL.ImageChops", "PIL.ImageCms",
+        "PIL.WebPImagePlugin", "PIL.TiffImagePlugin", "PIL.PdfImagePlugin",
+        "PIL.EpsImagePlugin", "PIL.JpegImagePlugin", "PIL.Jpeg2KImagePlugin",
+        "PIL.PsdImagePlugin", "PIL.AvifImagePlugin", "PIL.GifImagePlugin",
+        "PIL.IcnsImagePlugin", "PIL.ImImagePlugin", "PIL.PcxImagePlugin",
+        "PIL.SgiImagePlugin", "PIL.TgaImagePlugin", "PIL.XbmImagePlugin",
+        "PIL.XpmImagePlugin", "PIL.FpxImagePlugin", "PIL.GbrImagePlugin",
+        "PIL.MpegImagePlugin", "PIL.MspImagePlugin", "PIL.PalmImagePlugin",
+        "PIL.PcdImagePlugin", "PIL.PixarImagePlugin", "PIL.SunImagePlugin",
+        "PIL.WalImagePlugin", "PIL.WmfImagePlugin", "PIL.FliImagePlugin",
+        "PIL.MicImagePlugin", "PIL.IptcImagePlugin", "PIL.BufrStubImagePlugin",
+        "PIL.FitsImagePlugin", "PIL.GribStubImagePlugin", "PIL.Hdf5StubImagePlugin",
+        "PIL.McIdasImagePlugin", "PIL.QoiImagePlugin", "PIL.SpiderImagePlugin",
+        "PIL.BlpImagePlugin", "PIL.DdsImagePlugin", "PIL.DcxImagePlugin",
+        "PIL.FtexImagePlugin", "PIL.MpoImagePlugin"
+    )
+
     $PyInstallerArguments = @(
         "--noconfirm",
         "--clean",
@@ -64,20 +94,35 @@ try {
         "--paths", $RepositoryRoot,
         "--paths", $AssetDirectory,
         "--collect-submodules", "autoconnect",
-        "--collect-submodules", "keyring.backends",
+        "--hidden-import", "keyring.backends.Windows",
+        "--hidden-import", "win32ctypes.pywin32.win32cred",
         "--hidden-import", "pystray._win32",
         "--distpath", (Join-Path $BuildRoot "dist"),
         "--workpath", (Join-Path $BuildRoot "work"),
         "--specpath", (Join-Path $BuildRoot "spec")
     )
-    $AssetsPath = Join-Path $RepositoryRoot "assets"
-    if (Test-Path $AssetsPath) {
-        $PyInstallerArguments += @("--add-data", "$AssetsPath;assets")
+    foreach ($Mod in $ExcludedModules) {
+        $PyInstallerArguments += @("--exclude-module", $Mod)
+    }
+    $WindowsIcon = Join-Path $RepositoryRoot "assets\icons\autoconnect.ico"
+    if (Test-Path $WindowsIcon) {
+        $PyInstallerArguments += @("--add-data", "$WindowsIcon;assets\icons")
     }
     $PyInstallerArguments += "wifi_agent.py"
     & python -m PyInstaller @PyInstallerArguments
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
-    $ApplicationExecutable = Join-Path $BuildRoot "dist\AutoConnect\AutoConnect.exe"
+
+    # Prune unused Tcl/Tk demos, timezone data, tix, and non-English message catalogs.
+    $DistDir = Join-Path $BuildRoot "dist\AutoConnect"
+    foreach ($Pattern in @("tzdata", "demos", "tix*", "msgs")) {
+        Get-ChildItem -Path $DistDir -Recurse -Directory -Filter $Pattern -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "tcl|tk" } |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    $UncompressedMB = [math]::Round(((Get-ChildItem -Path $DistDir -Recurse -File | Measure-Object -Property Length -Sum).Sum) / 1MB, 2)
+    Write-Host "Uncompressed Windows app bundle size: $UncompressedMB MB"
+
+    $ApplicationExecutable = Join-Path $DistDir "AutoConnect.exe"
     & $ApplicationExecutable self-test
     if ($LASTEXITCODE -ne 0) { throw "The packaged Windows application failed its startup self-test." }
     Invoke-CodeSigning $ApplicationExecutable

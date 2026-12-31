@@ -30,46 +30,45 @@ def build_diagnostics_tab(
 
     # Top two-column health summary: System Health | Connection Health
     health_row = ttk.Frame(diagnostics_tab, style="App.TFrame")
-    health_row.pack(fill="x", pady=(0, 12))
+    health_row.pack(fill="x", pady=(0, 6))
     health_row.columnconfigure(0, weight=1, uniform="diag_health")
     health_row.columnconfigure(1, weight=1, uniform="diag_health")
 
-    sys_card = ttk.Frame(health_row, style="Surface.TFrame", padding=14)
-    sys_card.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
-    ttk.Label(sys_card, text="SYSTEM HEALTH", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 6))
+    sys_card = ttk.Frame(health_row, style="Surface.TFrame", padding=(8, 6))
+    sys_card.grid(row=0, column=0, sticky="nsew", padx=(0, 3))
+    ttk.Label(sys_card, text="SYSTEM", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 2))
     sys_body = ttk.Frame(sys_card, style="Card.TFrame")
     sys_body.pack(fill="x")
 
-    conn_card = ttk.Frame(health_row, style="Surface.TFrame", padding=14)
-    conn_card.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
-    ttk.Label(conn_card, text="CONNECTION HEALTH", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 6))
+    conn_card = ttk.Frame(health_row, style="Surface.TFrame", padding=(8, 6))
+    conn_card.grid(row=0, column=1, sticky="nsew", padx=(3, 0))
+    ttk.Label(conn_card, text="CONNECTION", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 2))
     conn_body = ttk.Frame(conn_card, style="Card.TFrame")
     conn_body.pack(fill="x")
 
     # Section 3 — Activity Log
-    log_card = ttk.Frame(diagnostics_tab, style="Surface.TFrame", padding=14)
-    log_card.pack(fill="both", expand=True, pady=(0, 12))
+    log_card = ttk.Frame(diagnostics_tab, style="Surface.TFrame", padding=(8, 6))
+    log_card.pack(fill="both", expand=True, pady=(0, 6))
     log_toolbar = ttk.Frame(log_card, style="Card.TFrame")
-    log_toolbar.pack(fill="x", pady=(0, 8))
-    ttk.Label(log_toolbar, text="ACTIVITY LOG", style="CardTitle.TLabel").pack(side="left", padx=(0, 12))
-    ttk.Label(log_toolbar, text="Search:", style="Hint.TLabel").pack(side="left", padx=(0, 4))
-    search_entry = ttk.Entry(log_toolbar, textvariable=search_var, width=22)
-    search_entry.pack(side="left", padx=(0, 10))
-    ttk.Label(log_toolbar, text="Severity:", style="Hint.TLabel").pack(side="left", padx=(0, 4))
+    log_toolbar.pack(fill="x", pady=(0, 4))
+    ttk.Label(log_toolbar, text="LOG", style="CardTitle.TLabel").pack(side="left", padx=(0, 6))
+    search_entry = ttk.Entry(log_toolbar, textvariable=search_var, width=14)
+    search_entry.pack(side="left", padx=(0, 6))
     sev_combo = ttk.Combobox(
         log_toolbar,
         textvariable=severity_var,
         values=("ALL", "INFO", "WARNING", "ERROR", "DEBUG"),
         state="readonly",
-        width=9,
+        width=8,
     )
     sev_combo.pack(side="left")
     if auto_refresh_var is not None:
-        ttk.Checkbutton(log_toolbar, text="Auto-refresh", variable=auto_refresh_var).pack(side="right")
+        ttk.Checkbutton(log_toolbar, text="Auto", variable=auto_refresh_var).pack(side="right")
 
     diagnostic_text = scrolledtext.ScrolledText(
         log_card,
-        height=12,
+        width=40,
+        height=4,
         wrap="word",
         font=fonts["mono"],
         background=colors["code_bg"],
@@ -79,37 +78,39 @@ def build_diagnostics_tab(
         relief="flat",
         highlightthickness=1,
         highlightbackground=colors["border"],
-        padx=10,
-        pady=10,
+        padx=6,
+        pady=6,
     )
     diagnostic_text.pack(fill="both", expand=True)
 
     # Section 4 — Troubleshooting
-    trouble_card = ttk.Frame(diagnostics_tab, style="Surface.TFrame", padding=14)
-    trouble_card.pack(fill="x", pady=(0, 10))
-    ttk.Label(trouble_card, text="TROUBLESHOOTING", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 6))
+    trouble_card = ttk.Frame(diagnostics_tab, style="Surface.TFrame", padding=(8, 6))
+    trouble_card.pack(fill="x", pady=(0, 6))
+    ttk.Label(trouble_card, text="TROUBLESHOOTING", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 2))
     trouble_body = ttk.Frame(trouble_card, style="Card.TFrame")
     trouble_body.pack(fill="x")
 
     diagnostic_actions = ttk.Frame(diagnostics_tab, style="App.TFrame")
     diagnostic_actions.pack(fill="x")
     if on_refresh is not None:
-        ttk.Button(diagnostic_actions, text="Refresh", command=on_refresh, style="Action.TButton").pack(side="left")
+        ttk.Button(diagnostic_actions, text="Refresh", command=on_refresh, style="Action.TButton", width=8).pack(side="left")
     if on_preview_copy is not None:
-        ttk.Button(diagnostic_actions, text="Preview & copy", command=on_preview_copy, style="Action.TButton").pack(side="left", padx=8)
+        ttk.Button(diagnostic_actions, text="Copy", command=on_preview_copy, style="Action.TButton", width=7).pack(side="left", padx=6)
     if on_export is not None:
-        ttk.Button(diagnostic_actions, text="Export report", command=on_export, style="Action.TButton").pack(side="left")
+        ttk.Button(diagnostic_actions, text="Export", command=on_export, style="Action.TButton", width=7).pack(side="left")
     if on_open_logs is not None:
-        ttk.Button(diagnostic_actions, text="Open log location", command=on_open_logs, style="Action.TButton").pack(side="right")
+        ttk.Button(diagnostic_actions, text="Logs", command=on_open_logs, style="Action.TButton", width=7).pack(side="right")
 
     def _populate_kv(container, mapping: dict[str, str]) -> None:
         for child in container.winfo_children():
             child.destroy()
-        for key, value in mapping.items():
+        for key, value in list(mapping.items())[:5]:
             line = ttk.Frame(container, style="Card.TFrame")
-            line.pack(fill="x", pady=1)
-            ttk.Label(line, text=key, style="Hint.TLabel").pack(side="left")
-            ttk.Label(line, text=value, style="Body.TLabel").pack(side="right")
+            line.pack(fill="x", pady=0)
+            short_key = key if len(key) <= 14 else f"{key[:13]}…"
+            ttk.Label(line, text=short_key, style="Hint.TLabel").pack(side="left")
+            val_text = value if len(value) <= 14 else f"{value[:13]}…"
+            ttk.Label(line, text=val_text, style="Hint.TLabel").pack(side="right")
 
     def _render_log_entries() -> None:
         bundle = current_bundle["value"]
@@ -136,11 +137,10 @@ def build_diagnostics_tab(
         _render_log_entries()
         for child in trouble_body.winfo_children():
             child.destroy()
-        for item in bundle.troubleshooting:
+        for item in bundle.troubleshooting[:1]:
             trow = ttk.Frame(trouble_body, style="Card.TFrame")
-            trow.pack(fill="x", pady=2)
-            ttk.Label(trow, text=f"{item.issue}:", style="Body.TLabel").pack(side="left", padx=(0, 6))
-            ttk.Label(trow, text=item.guidance, style="Hint.TLabel").pack(side="left")
+            trow.pack(fill="x", pady=0)
+            ttk.Label(trow, text=f"{item.issue}: {item.guidance}", style="Hint.TLabel", wraplength=440, justify="left").pack(anchor="w")
 
     search_var.trace_add("write", lambda *_args: _render_log_entries())
     sev_combo.bind("<<ComboboxSelected>>", lambda _e: _render_log_entries())

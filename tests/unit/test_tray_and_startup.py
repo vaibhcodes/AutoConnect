@@ -66,11 +66,11 @@ class TrayAndStartupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             req = root / "ui-focus.request"
-            request_ui_focus("speedtest", check_updates=True, target_path=req, base_dir=root)
+            request_ui_focus("diagnostics", check_updates=True, target_path=req, base_dir=root)
             data = consume_ui_focus_request(req)
             self.assertIsNotNone(data)
             assert data is not None
-            self.assertEqual(data["pane"], "speedtest")
+            self.assertEqual(data["pane"], "diagnostics")
             self.assertTrue(data["check_updates"])
             self.assertIsNone(consume_ui_focus_request(req))
 
@@ -80,8 +80,8 @@ class TrayAndStartupTests(unittest.TestCase):
             patch("autoconnect.platform_services.request_ui_focus") as req_focus,
             patch("autoconnect.platform_services.subprocess.Popen") as popen,
         ):
-            spawn_setup_window("speedtest", check_updates=False)
-            req_focus.assert_called_once_with("speedtest", check_updates=False)
+            spawn_setup_window("diagnostics", check_updates=False)
+            req_focus.assert_called_once_with("diagnostics", check_updates=False)
             popen.assert_not_called()
 
     def test_windows_install_startup_raises_if_verification_fails(self) -> None:

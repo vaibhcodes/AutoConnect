@@ -70,7 +70,7 @@ class DesignSystemTests(unittest.TestCase):
 
     def test_adaptive_window_geometry(self) -> None:
         w, h, mw, mh = initial_window_geometry(1920, 1080)
-        self.assertEqual((w, h), (1000, 700))
+        self.assertEqual((w, h), (720, 520))
         self.assertLessEqual(mw, w)
         self.assertLessEqual(mh, h)
         sw, sh, smw, smh = initial_window_geometry(1024, 600)
@@ -79,11 +79,12 @@ class DesignSystemTests(unittest.TestCase):
         self.assertLessEqual(smw, sw)
         self.assertLessEqual(smh, sh)
 
-    def test_pane_normalization_persists_speedtest_and_preferences(self) -> None:
-        self.assertEqual(normalize_pane_name("speedtest"), "speedtest")
+    def test_pane_normalization_persists_core_panes(self) -> None:
+        self.assertEqual(normalize_pane_name("home"), "overview")
         self.assertEqual(normalize_pane_name("preferences"), "preferences")
         self.assertEqual(normalize_pane_name("general"), "overview")
         self.assertEqual(normalize_pane_name("settings"), "connection")
+        self.assertEqual(normalize_pane_name("speedtest"), "overview")
         self.assertEqual(normalize_pane_name("unknown"), "overview")
 
     def test_preview_fixture_snapshot_contains_no_credentials(self) -> None:

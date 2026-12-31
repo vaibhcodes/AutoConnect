@@ -2,4 +2,4 @@
 
 from __future__ import annotations
 
-__all__ = ["application", "components", "diagnostics", "onboarding", "overview", "settings", "speedtest", "theme", "tray"]
+__all__ = ["application", "components", "diagnostics", "onboarding", "overview", "settings", "theme", "tray"]

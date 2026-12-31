@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.1.2"
+  #define AppVersion "1.1.3"
 #endif
 #ifndef BuildRoot
   #define BuildRoot "..\..\build\windows"
@@ -31,7 +31,9 @@ OutputDir={#OutputDir}
 OutputBaseFilename=AutoConnect-{#AppVersion}-Windows-x64-Setup
 SetupIconFile={#BuildRoot}\assets\autoconnect.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-Compression=lzma2
+Compression=lzma2/ultra64
+LZMADictionarySize=65536
+LZMANumBlockThreads=2
 SolidCompression=yes
 WizardStyle=modern
 WizardSizePercent=110

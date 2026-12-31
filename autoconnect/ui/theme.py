@@ -173,11 +173,11 @@ def typography_scale(family: str | None = None) -> dict[str, tuple[Any, ...]]:
 
 
 def initial_window_geometry(screen_width: int, screen_height: int) -> tuple[int, int, int, int]:
-    """Return adaptive ``(width, height, min_width, min_height)`` for the current display."""
-    target_w = min(1000, max(760, screen_width - 80))
-    target_h = min(700, max(560, screen_height - 80))
-    min_w = min(720, target_w)
-    min_h = min(520, target_h)
+    """Return adaptive compact ``(width, height, min_width, min_height)`` for the current display."""
+    target_w = min(720, max(620, screen_width - 80))
+    target_h = min(520, max(440, screen_height - 80))
+    min_w = min(600, target_w)
+    min_h = min(430, target_h)
     return target_w, target_h, min_w, min_h
 
 
@@ -202,6 +202,8 @@ def configure_styles(root, colors: dict[str, str], *, is_macos: bool = False) ->
     style.configure("Border.TFrame", background=colors["border"])
 
     style.configure("Header.TLabel", background=colors["background"], foreground=colors["text"], font=fonts["page_heading"])
+    style.configure("HeroTitle.TLabel", background=colors["background"], foreground=colors["text"], font=(fonts["page_heading"][0], 24, "bold"))
+    style.configure("HeroSub.TLabel", background=colors["background"], foreground=colors["muted"], font=fonts["body"])
     style.configure("Subtitle.TLabel", background=colors["background"], foreground=colors["muted"], font=fonts["body"])
     style.configure("Section.TLabel", background=colors["surface"], foreground=colors["text"], font=fonts["section_heading"])
     style.configure("SectionBg.TLabel", background=colors["background"], foreground=colors["text"], font=fonts["section_heading"])
@@ -221,13 +223,29 @@ def configure_styles(root, colors: dict[str, str], *, is_macos: bool = False) ->
         background=colors["primary"],
         foreground=colors["primary_text"],
         font=fonts["body_bold"],
-        padding=(16, 8),
+        padding=(18, 8),
         borderwidth=0,
         focusthickness=2,
         focuscolor=colors["focus"],
     )
     style.map(
         "Accent.TButton",
+        background=[("disabled", colors["border"]), ("active", colors["primary_hover"]), ("pressed", colors["primary_hover"])],
+        foreground=[("disabled", colors["muted"])],
+    )
+
+    style.configure(
+        "Pill.TButton",
+        background=colors["primary"],
+        foreground=colors["primary_text"],
+        font=(fonts["body_bold"][0], 12, "bold"),
+        padding=(28, 10),
+        borderwidth=0,
+        focusthickness=2,
+        focuscolor=colors["focus"],
+    )
+    style.map(
+        "Pill.TButton",
         background=[("disabled", colors["border"]), ("active", colors["primary_hover"]), ("pressed", colors["primary_hover"])],
         foreground=[("disabled", colors["muted"])],
     )

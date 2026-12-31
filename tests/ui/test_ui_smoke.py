@@ -9,7 +9,6 @@ from autoconnect.ui.onboarding import build_onboarding_wizard
 from autoconnect.ui.overview import build_overview_tab
 from autoconnect.ui.preferences import build_preferences_tab
 from autoconnect.ui.settings import build_settings_tab
-from autoconnect.ui.speedtest import build_speedtest_tab
 from autoconnect.ui.theme import configure_styles, get_theme_palette
 from autoconnect.ui.update_dialog import open_update_dialog
 from autoconnect.updater import UpdateInfo
@@ -49,10 +48,6 @@ class UiSmokeTests(unittest.TestCase):
                     show_password=bv, password_hint=sv, feedback_value=sv,
                     on_refresh_interfaces=lambda: None, on_remove_credential=lambda: None,
                 )
-
-                f_sp = tk.Frame(root)
-                sp_refs = build_speedtest_tab(f_sp, speedtest_status=sv, download_value=sv, latency_value=sv, tested_at_value=sv)
-                sp_refs["render_history"]([{"mbps": 50.0, "latency_seconds": 0.02, "bytes_received": 1024, "completed_at": "2026-12-31T12:00:00"}])
 
                 f_dg = tk.Frame(root)
                 dg_refs = build_diagnostics_tab(

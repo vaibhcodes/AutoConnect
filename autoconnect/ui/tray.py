@@ -238,7 +238,6 @@ def run_tray() -> int:
         pause_item,
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Connection settings", lambda icon, item: _safe_open("connection")),
-        pystray.MenuItem("Speed test", lambda icon, item: _safe_open("speedtest")),
         pystray.MenuItem("Diagnostics", lambda icon, item: _safe_open("diagnostics")),
         pystray.MenuItem("Check for updates", lambda icon, item: _safe_open("overview", check_updates=True)),
         pystray.Menu.SEPARATOR,

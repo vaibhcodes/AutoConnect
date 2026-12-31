@@ -21,9 +21,8 @@ AutoConnect is a cross-platform desktop utility for wired networks protected by 
 - **Verified HTTPS by default** (`schema_version = 2`) with explicit PEM CA bundle support and refusal to submit passwords over unprotected `http://`.
 - **Recoverable credential transactions** backed by the OS credential vault (`keyring`) with rollback on failed configuration writes.
 - **Bounded background `TaskManager`** keeping the Tkinter UI responsive with operation-specific loading states and clean shutdown.
-- **Light, Dark, and System themes** with verified WCAG AA contrast ratios and a clean left navigation sidebar.
+- **Compact, minimal desktop UI** (`720 × 520` window, `172px` sidebar, centered **Home** status view) with Light, Dark, and System themes anchored on the `#131B2B` / `#2F4A63` / `#5B91A3` / `#CFEAE0` palette and verified WCAG AA contrast ratios.
 - **Guided 3-step onboarding** decoupling account setup from optional login-time startup.
-- **Accurate on-demand speed test** measuring 1-byte HTTP time-to-first-byte (TTFB) separately from post-TTFB download throughput, with cooperative cancellation and enforced byte limits.
 - **Structured diagnostics** with bounded EOF log tailing, search/severity filtering, contextual troubleshooting, and centralized secret/path redaction.
 - **Verified in-app updates** restricted to trusted GitHub HTTPS URLs/redirects with pre-execution SHA-256 re-verification.
 
@@ -49,7 +48,7 @@ Editable Mermaid sources live under [`docs/architecture/`](docs/architecture/).
 ```mermaid
 flowchart TB
     UI["Desktop UI & Tray (autoconnect/ui)"] --> Tasks["Bounded TaskManager"]
-    Tasks --> Core["Core Services (config, credentials, speedtest, diagnostics, updater)"]
+    Tasks --> Core["Core Services (config, credentials, diagnostics, updater)"]
     Tray["System Tray / Menu Bar"] --> Monitor["AgentMonitor (14-state machine)"]
     Monitor --> Portal["Sophos/Cyberoam Client"]
     Monitor --> State["Atomic State Snapshots"]
@@ -60,14 +59,6 @@ See:
 - [docs/architecture/system-architecture.mmd](docs/architecture/system-architecture.mmd)
 - [docs/architecture/connection-state-flow.mmd](docs/architecture/connection-state-flow.mmd)
 - [docs/architecture/lifecycle.mmd](docs/architecture/lifecycle.mmd)
-
-## Speed Test Methodology
-
-- User-initiated only (never runs in the background).
-- Reads 1 initial byte to measure **HTTP time-to-first-byte (TTFB)** — explicitly not ICMP ping.
-- Computes download throughput (Mbps) strictly over bytes transferred after TTFB.
-- Enforces configurable sample sizes (`5 MB`, `10 MB`, `25 MB`), connection timeout, overall deadline, and cooperative cancellation.
-- Rejects HTML captive-portal redirects, empty responses, and truncated transfers.
 
 ## Privacy & Credential Handling
 
@@ -83,7 +74,7 @@ Invoke via `python -m autoconnect <command>` (or `./install.sh <command>` / `ins
 
 | Command | Description |
 |---|---|
-| `setup [--pane <name>] [--preview]` | Open dashboard (`overview`, `connection`, `speedtest`, `diagnostics`, `preferences`) or fixture preview mode |
+| `setup [--pane <name>] [--preview]` | Open dashboard (`overview`, `connection`, `diagnostics`, `preferences`) or fixture preview mode |
 | `run [--once]` | Run background monitor interactively or for a single cycle |
 | `tray` | Run the Windows notification-area or macOS menu-bar manager |
 | `check` | Request an immediate connectivity check from the running agent |

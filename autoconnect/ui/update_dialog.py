@@ -5,9 +5,8 @@ from __future__ import annotations
 import webbrowser
 from typing import Callable
 
-from autoconnect.speedtest import format_bytes_human
 from autoconnect.ui.theme import typography_scale
-from autoconnect.updater import UpdateInfo
+from autoconnect.updater import UpdateInfo, format_bytes_human
 
 
 def open_update_dialog(

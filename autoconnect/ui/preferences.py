@@ -1,4 +1,4 @@
-"""Preferences page view builder (appearance, startup, notifications, updates, logging)."""
+"""Compact Preferences page view builder (appearance, startup, notifications, updates, logging)."""
 
 from __future__ import annotations
 
@@ -22,51 +22,53 @@ def build_preferences_tab(
     log_level_var=None,
     on_preference_change: Callable[[], None] | None = None,
 ) -> dict:
-    """Build the Preferences view with persisted desktop utility preferences."""
+    """Build the compact Preferences view with persisted desktop utility preferences."""
     from tkinter import ttk
 
-    appearance = ttk.LabelFrame(parent, text=" Appearance ", padding=14)
-    appearance.pack(fill="x", pady=(0, 10))
+    appearance = ttk.LabelFrame(parent, text=" Appearance ", padding=(10, 6))
+    appearance.pack(fill="x", pady=(0, 6))
+    radio_row = ttk.Frame(appearance, style="Card.TFrame")
+    radio_row.pack(fill="x")
     for value, label in (
-        ("system", "Follow system appearance"),
+        ("system", "System"),
         ("light", "Light"),
         ("dark", "Dark"),
     ):
         ttk.Radiobutton(
-            appearance,
+            radio_row,
             text=label,
             value=value,
             variable=theme_mode_var,
             command=on_theme_change,
-        ).pack(anchor="w", pady=2)
+        ).pack(side="left", padx=(0, 18), pady=1)
 
-    behavior = ttk.LabelFrame(parent, text=" Behavior & Startup ", padding=14)
-    behavior.pack(fill="x", pady=(0, 10))
+    behavior = ttk.LabelFrame(parent, text=" Behavior & Startup ", padding=(10, 6))
+    behavior.pack(fill="x", pady=(0, 6))
     if start_at_login_var is not None:
         ttk.Checkbutton(
             behavior,
-            text="Start AutoConnect automatically at login",
+            text="Start automatically at login",
             variable=start_at_login_var,
             command=on_startup_toggle,
-        ).pack(anchor="w", pady=2)
+        ).pack(anchor="w", pady=1)
     if notifications_var is not None:
         ttk.Checkbutton(
             behavior,
-            text="Show desktop notifications for connection issues",
+            text="Show desktop notifications on connection issues",
             variable=notifications_var,
             command=on_preference_change,
-        ).pack(anchor="w", pady=2)
+        ).pack(anchor="w", pady=1)
     if auto_update_var is not None:
         ttk.Checkbutton(
             behavior,
             text="Check for updates automatically on launch",
             variable=auto_update_var,
             command=on_preference_change,
-        ).pack(anchor="w", pady=2)
+        ).pack(anchor="w", pady=1)
     if close_behavior_var is not None:
         row = ttk.Frame(behavior, style="Card.TFrame")
-        row.pack(fill="x", pady=(6, 0))
-        ttk.Label(row, text="When closing window", style="Body.TLabel").pack(side="left")
+        row.pack(fill="x", pady=(4, 0))
+        ttk.Label(row, text="On window close", style="Body.TLabel").pack(side="left")
         combo = ttk.Combobox(
             row,
             textvariable=close_behavior_var,
@@ -78,8 +80,8 @@ def build_preferences_tab(
         if on_preference_change is not None:
             combo.bind("<<ComboboxSelected>>", lambda _e: on_preference_change())
 
-    logging_box = ttk.LabelFrame(parent, text=" Logging ", padding=14)
-    logging_box.pack(fill="x", pady=(0, 10))
+    logging_box = ttk.LabelFrame(parent, text=" Logging ", padding=(10, 6))
+    logging_box.pack(fill="x", pady=(0, 6))
     if log_level_var is not None:
         lrow = ttk.Frame(logging_box, style="Card.TFrame")
         lrow.pack(fill="x")
@@ -89,23 +91,18 @@ def build_preferences_tab(
             textvariable=log_level_var,
             values=("INFO", "DEBUG"),
             state="readonly",
-            width=12,
+            width=10,
         )
         lcombo.pack(side="right")
         if on_preference_change is not None:
             lcombo.bind("<<ComboboxSelected>>", lambda _e: on_preference_change())
 
-    about = ttk.LabelFrame(parent, text=" About & Support ", padding=14)
+    about = ttk.LabelFrame(parent, text=" About ", padding=(10, 6))
     about.pack(fill="x")
-    ttk.Label(about, text=f"AutoConnect {app_version}", style="Body.TLabel").pack(anchor="w")
-    ttk.Label(
-        about,
-        text="Cross-platform Sophos/Cyberoam captive-portal automation utility.",
-        style="StatusText.TLabel",
-    ).pack(anchor="w", pady=(3, 10))
-    actions = ttk.Frame(about, style="Card.TFrame")
-    actions.pack(anchor="w")
-    ttk.Button(actions, text="Check for updates", command=on_check_updates, style="Action.TButton").pack(side="left", padx=(0, 8))
-    ttk.Button(actions, text="Open logs", command=on_open_logs, style="Action.TButton").pack(side="left")
+    arow = ttk.Frame(about, style="Card.TFrame")
+    arow.pack(fill="x")
+    ttk.Label(arow, text=f"AutoConnect {app_version}", style="Body.TLabel").pack(side="left")
+    ttk.Button(arow, text="Open logs", command=on_open_logs, style="Action.TButton").pack(side="right")
+    ttk.Button(arow, text="Check updates", command=on_check_updates, style="Action.TButton").pack(side="right", padx=(0, 6))
 
     return {"appearance": appearance, "behavior": behavior, "about": about}

@@ -13,7 +13,7 @@ from typing import Any
 # with existing WiFi Agent installations, credentials, and startup tasks.
 APP_NAME = "WiFiAgent"
 APP_DISPLAY_NAME = "AutoConnect"
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 
 if getattr(sys, "frozen", False):
     try:
@@ -28,9 +28,6 @@ RELEASES_API_URL = "https://api.github.com/repos/vaibhcodes/AutoConnect/releases
 GITHUB_API_VERSION = "2026-03-10"
 MAX_UPDATE_SIZE = 250 * 1024 * 1024
 WINDOWS_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-SPEED_TEST_URL = "https://speed.cloudflare.com/__down?bytes=10000000"
-SPEED_TEST_MAX_BYTES = 10_000_000
-SPEED_TEST_TIMEOUT_SECONDS = 15.0
 
 CONFIG_SCHEMA_VERSION = 2
 

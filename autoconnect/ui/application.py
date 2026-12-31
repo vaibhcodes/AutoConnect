@@ -38,13 +38,6 @@ from autoconnect.platform_services import (
     uninstall_startup,
 )
 from autoconnect.platform_services.windows import enable_dpi_awareness
-from autoconnect.speedtest import (
-    DEFAULT_TRANSFER_MB,
-    append_speedtest_history,
-    format_bytes_human,
-    load_speedtest_history,
-)
-from autoconnect.speedtest import run_speed_test as execute_speed_test
 from autoconnect.state import (
     load_ui_state,
     read_status,
@@ -61,7 +54,6 @@ from autoconnect.ui.onboarding import header_subtitle_text, password_hint_text, 
 from autoconnect.ui.overview import build_overview_tab
 from autoconnect.ui.preferences import build_preferences_tab
 from autoconnect.ui.settings import build_settings_tab
-from autoconnect.ui.speedtest import build_speedtest_tab
 from autoconnect.ui.theme import (
     THEME_MODES,
     build_palette,
@@ -70,20 +62,19 @@ from autoconnect.ui.theme import (
 )
 from autoconnect.updater import UpdateInfo, check_for_update, download_update, install_downloaded_update
 
-VALID_PANES = ("overview", "connection", "speedtest", "diagnostics", "preferences")
+VALID_PANES = ("overview", "connection", "diagnostics", "preferences")
 PANE_ALIASES = {
     "general": "overview",
+    "home": "overview",
     "overview": "overview",
     "settings": "connection",
     "connection": "connection",
-    "speedtest": "speedtest",
     "diagnostics": "diagnostics",
     "preferences": "preferences",
 }
 PANE_TITLES = {
-    "overview": "Overview",
+    "overview": "Home",
     "connection": "Connection",
-    "speedtest": "Speed Test",
     "diagnostics": "Diagnostics",
     "preferences": "Preferences",
 }
@@ -223,19 +214,8 @@ def show_setup_ui(
 
     root.protocol("WM_DELETE_WINDOW", on_close)
 
-    speedtest_progress_slot: dict[str, Any] = {"stage": "", "bytes": 0, "total": 0, "dirty": False}
-
     def pump_events() -> None:
         tasks.drain_events(widget_alive=widget_alive)
-        if speedtest_progress_slot["dirty"] and widget_alive():
-            speedtest_progress_slot["dirty"] = False
-            stage = speedtest_progress_slot["stage"]
-            got = int(speedtest_progress_slot["bytes"])
-            total = max(1, int(speedtest_progress_slot["total"]))
-            pct = min(100.0, (got / total) * 100.0)
-            speedtest_status.set(stage)
-            transferred_value.set(format_bytes_human(got))
-            speedtest_refs["progress"].configure(value=pct)
         if not preview_mode:
             focus_req = consume_ui_focus_request()
             if focus_req is not None and widget_alive():
@@ -270,68 +250,70 @@ def show_setup_ui(
     shell = ttk.Frame(root, style="App.TFrame")
     shell.pack(fill="both", expand=True)
 
-    sidebar = tk.Frame(shell, background=colors["sidebar"], width=220, padx=12, pady=18)
+    sidebar = tk.Frame(shell, background=colors["sidebar"], width=172, padx=10, pady=14)
     sidebar.pack(side="left", fill="y")
     sidebar.pack_propagate(False)
 
     tk.Frame(shell, background=colors["border"], width=1).pack(side="left", fill="y")
 
-    content_outer = ttk.Frame(shell, style="App.TFrame", padding=(24, 20, 24, 20))
+    content_outer = ttk.Frame(shell, style="App.TFrame", padding=(18, 14, 18, 14))
     content_outer.pack(side="left", fill="both", expand=True)
 
     # Brand header inside sidebar
     brand = tk.Frame(sidebar, background=colors["sidebar"], padx=6, pady=4)
-    brand.pack(fill="x", pady=(0, 18))
-    logo_canvas = tk.Canvas(brand, width=26, height=26, highlightthickness=0, background=colors["sidebar"])
-    logo_canvas.pack(side="left", padx=(0, 10))
-    draw_icon(logo_canvas, "logo", colors["primary"], size=26)
+    brand.pack(fill="x", pady=(0, 14))
+    logo_canvas = tk.Canvas(brand, width=22, height=22, highlightthickness=0, background=colors["sidebar"])
+    logo_canvas.pack(side="left", padx=(0, 8))
+    draw_icon(logo_canvas, "logo", colors["primary"], size=22)
     tk.Label(
         brand,
         text=APP_DISPLAY_NAME,
         background=colors["sidebar"],
         foreground=colors["sidebar_text_active"],
-        font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 13, "bold"),
+        font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 12, "bold"),
     ).pack(side="left")
 
     nav_container = tk.Frame(sidebar, background=colors["sidebar"])
     nav_container.pack(fill="x")
 
-    # Bottom sidebar area: version, update indicator, help
+    # Minimal bottom sidebar footer: version + help
     sidebar_footer = tk.Frame(sidebar, background=colors["sidebar"], padx=6)
     sidebar_footer.pack(side="bottom", fill="x")
-    tk.Frame(sidebar_footer, background=colors["sidebar_border"], height=1).pack(fill="x", pady=(0, 10))
+    tk.Frame(sidebar_footer, background=colors["sidebar_border"], height=1).pack(fill="x", pady=(0, 8))
+    update_meta_var = tk.StringVar(value="")
+    update_meta_label = tk.Label(
+        sidebar_footer,
+        textvariable=update_meta_var,
+        background=colors["sidebar"],
+        foreground=colors["sidebar_text_active"],
+        font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 9),
+        anchor="w",
+    )
+    if preview_mode:
+        update_meta_var.set("Preview mode")
+        update_meta_label.pack(fill="x", pady=(0, 2))
     version_label = tk.Label(
         sidebar_footer,
-        text=f"Version {APP_VERSION}",
+        text=f"v{APP_VERSION}",
         background=colors["sidebar"],
         foreground=colors["sidebar_text"],
         font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 9),
         anchor="w",
     )
-    version_label.pack(fill="x", pady=(0, 4))
-    update_meta_var = tk.StringVar(value="Preview fixtures active" if preview_mode else "Up to date")
-    tk.Label(
-        sidebar_footer,
-        textvariable=update_meta_var,
-        background=colors["sidebar"],
-        foreground=colors["sidebar_text"],
-        font=("Segoe UI" if sys.platform == "win32" else "Helvetica", 9),
-        anchor="w",
-    ).pack(fill="x", pady=(0, 8))
+    version_label.pack(fill="x", pady=(0, 6))
 
-    # Content header with contextual refresh action on the right
+    # Content header (hidden on Home so the centered status view stays ultra-clean)
     header = ttk.Frame(content_outer, style="App.TFrame")
-    header.pack(fill="x", pady=(0, 16))
     header_copy = ttk.Frame(header, style="App.TFrame")
     header_copy.pack(side="left", fill="x", expand=True)
-    page_heading = tk.StringVar(value="Overview")
+    page_heading = tk.StringVar(value="Home")
     ttk.Label(header_copy, textvariable=page_heading, style="Header.TLabel").pack(anchor="w")
     header_subtitle = tk.StringVar(
         value="UI preview mode using local fixture data (no credentials or network accessed)"
         if preview_mode
         else header_subtitle_text(setup_required=setup_required["value"])
     )
-    ttk.Label(header_copy, textvariable=header_subtitle, style="Subtitle.TLabel").pack(anchor="w", pady=(2, 0))
+    ttk.Label(header_copy, textvariable=header_subtitle, style="Subtitle.TLabel").pack(anchor="w", pady=(1, 0))
     header_refresh_btn = ttk.Button(
         header,
         text="Refresh",
@@ -341,22 +323,20 @@ def show_setup_ui(
     header_refresh_btn.pack(side="right", anchor="center")
 
     if preview_mode:
-        preview_var = tk.StringVar(value="Preview Mode: Showing simulated connectivity data. Changes are not persisted.")
+        preview_var = tk.StringVar(value="Preview Mode: Showing simulated data. Changes are not saved.")
         banner, _ = create_notification_banner(content_outer, preview_var, colors=colors, tone="info")
-        banner.pack(fill="x", pady=(0, 12))
+        banner.pack(fill="x", pady=(0, 8))
 
     pages_host = ttk.Frame(content_outer, style="App.TFrame")
     pages_host.pack(fill="both", expand=True)
 
     overview_tab = ttk.Frame(pages_host, style="App.TFrame")
     settings_tab = ttk.Frame(pages_host, style="App.TFrame")
-    speedtest_tab = ttk.Frame(pages_host, style="App.TFrame")
     diagnostics_tab = ttk.Frame(pages_host, style="App.TFrame")
     preferences_tab = ttk.Frame(pages_host, style="App.TFrame")
     page_frames = {
         "overview": overview_tab,
         "connection": settings_tab,
-        "speedtest": speedtest_tab,
         "diagnostics": diagnostics_tab,
         "preferences": preferences_tab,
     }
@@ -384,14 +364,6 @@ def show_setup_ui(
     portal_value = tk.StringVar(value="Not checked")
     internet_value = tk.StringVar(value="Not checked")
     feedback_value = tk.StringVar(value="Settings are stored locally; the password remains in the OS credential vault.")
-    speedtest_status = tk.StringVar(value="Idle")
-    download_value = tk.StringVar(value="—")
-    latency_value = tk.StringVar(value="—")
-    tested_at_value = tk.StringVar(value="Never")
-    transfer_size_var = tk.StringVar(value=f"{DEFAULT_TRANSFER_MB} MB")
-    transferred_value = tk.StringVar(value="—")
-    duration_value = tk.StringVar(value="")
-    speedtest_detail_var = tk.StringVar(value="Select sample size and click Start test. Tests only run when you start them.")
     feedback_override_until = {"value": 0.0}
     startup_installed = {"value": startup_detected}
     agent_running = {"value": preview_mode}
@@ -403,21 +375,24 @@ def show_setup_ui(
         if setup_required["value"] and normalized not in {"connection", "preferences"}:
             normalized = "connection"
         current_pane["value"] = normalized
+        if normalized == "overview":
+            header.pack_forget()
+        else:
+            header.pack(fill="x", pady=(0, 10), before=pages_host)
         for frame in page_frames.values():
             frame.pack_forget()
         page_frames[normalized].pack(fill="both", expand=True)
         for key, item in nav_items.items():
             item.set_active(key == normalized)
         page_heading.set("Initial Setup" if (setup_required["value"] and normalized == "connection") else PANE_TITLES[normalized])
-        root.title(f"{APP_DISPLAY_NAME} — {PANE_TITLES[normalized]}")
+        root.title(f"{APP_DISPLAY_NAME}" if normalized == "overview" else f"{APP_DISPLAY_NAME} — {PANE_TITLES[normalized]}")
         persist_ui_state({"last_pane": normalized})
         if normalized == "diagnostics":
             refresh_diagnostics()
 
     for key, label, icon_name in (
-        ("overview", "Overview", "overview"),
+        ("overview", "Home", "overview"),
         ("connection", "Connection", "connection"),
-        ("speedtest", "Speed Test", "speedtest"),
         ("diagnostics", "Diagnostics", "diagnostics"),
         ("preferences", "Preferences", "preferences"),
     ):
@@ -455,8 +430,6 @@ def show_setup_ui(
             refresh_status()
         elif action_key == "settings":
             select_pane("connection")
-        elif action_key == "speedtest":
-            select_pane("speedtest")
         elif action_key == "install":
             install()
         elif action_key in {"pause", "resume"}:
@@ -479,29 +452,6 @@ def show_setup_ui(
         colors=colors,
         on_action=handle_overview_action,
     )
-    def cancel_speed_test_action() -> None:
-        if tasks.cancel("speedtest"):
-            speedtest_status.set("Cancelled")
-            speedtest_detail_var.set("Speed test cancelled. Previous completed result preserved.")
-            speedtest_refs["progress"].configure(value=0)
-            set_button_state(speedtest_button, True)
-            set_button_state(speedtest_cancel_button, False)
-
-    speedtest_refs = build_speedtest_tab(
-        speedtest_tab,
-        speedtest_status=speedtest_status,
-        download_value=download_value,
-        latency_value=latency_value,
-        tested_at_value=tested_at_value,
-        transfer_size_var=transfer_size_var,
-        transferred_value=transferred_value,
-        duration_value=duration_value,
-        detail_message_var=speedtest_detail_var,
-        on_cancel=cancel_speed_test_action,
-    )
-    speedtest_cancel_button = speedtest_refs["cancel_button"]
-    if not preview_mode:
-        speedtest_refs["render_history"](load_speedtest_history())
 
     def refresh_interfaces() -> None:
         if preview_mode:
@@ -646,11 +596,13 @@ def show_setup_ui(
 
         def checked(update: UpdateInfo | None) -> None:
             if update is None:
-                update_meta_var.set("Up to date")
+                update_meta_var.set("")
+                update_meta_label.pack_forget()
                 if interactive:
                     messagebox.showinfo("No updates", f"AutoConnect {APP_VERSION} is the latest version.")
                 return
-            update_meta_var.set(f"Update {update.version} available")
+            update_meta_var.set(f"Update {update.version}")
+            update_meta_label.pack(fill="x", pady=(0, 2), before=version_label)
             should_install = messagebox.askyesno(
                 "Update available",
                 f"AutoConnect {update.version} is available.\n\n"
@@ -751,7 +703,6 @@ def show_setup_ui(
         command=check_updates,
         style="Action.TButton",
     )
-    speedtest_button = speedtest_refs["speedtest_button"]
     password_entry = settings_refs["password_entry"]
     settings_actions = settings_refs["settings_actions"]
 
@@ -1025,90 +976,6 @@ def show_setup_ui(
         style="Action.TButton",
     )
     save_button.pack(side="right", padx=(0, 8))
-
-    def run_speed_test_action() -> None:
-        if preview_mode:
-            download_value.set("94.2")
-            latency_value.set("18 ms")
-            transferred_value.set("10.00 MB")
-            duration_value.set("Duration: 0.9s")
-            tested_at_value.set(datetime.now().strftime("%H:%M:%S"))
-            speedtest_status.set("Completed (preview)")
-            speedtest_refs["progress"].configure(value=100)
-            return
-        if tasks.is_running("speedtest"):
-            return
-        try:
-            mb = int(transfer_size_var.get().split()[0])
-        except (ValueError, IndexError):
-            mb = DEFAULT_TRANSFER_MB
-        max_bytes = mb * 1024 * 1024
-
-        set_button_state(speedtest_button, False)
-        set_button_state(speedtest_cancel_button, True)
-        speedtest_status.set("Connecting")
-        speedtest_detail_var.set(f"Estimated transfer: up to {mb} MB. Click Cancel to stop.")
-        speedtest_refs["progress"].configure(value=0)
-
-        def on_progress(stage: str, got: int, total: int) -> None:
-            speedtest_progress_slot["stage"] = stage
-            speedtest_progress_slot["bytes"] = got
-            speedtest_progress_slot["total"] = total
-            speedtest_progress_slot["dirty"] = True
-
-        def work(cancel_event):
-            return execute_speed_test(
-                max_bytes=max_bytes,
-                cancel_event=cancel_event,
-                on_progress=on_progress,
-            )
-
-        def finished(result) -> None:
-            download_value.set(f"{result.mbps:.1f}")
-            latency_value.set(f"{result.ttfb_ms:.0f} ms")
-            transferred_value.set(format_bytes_human(result.bytes_received))
-            duration_value.set(f"Duration: {result.duration_seconds:.1f}s")
-            tested_at_value.set(datetime.now().strftime("%H:%M:%S"))
-            speedtest_status.set("Completed")
-            speedtest_detail_var.set("HTTP time-to-first-byte measures response start (not ICMP ping).")
-            speedtest_refs["progress"].configure(value=100)
-            try:
-                history = append_speedtest_history(result)
-                speedtest_refs["render_history"](history)
-            except OSError:
-                pass
-            set_feedback(
-                f"Speed test: {result.mbps:.1f} Mbps down, {result.ttfb_ms:.0f} ms HTTP TTFB.",
-                seconds=8,
-            )
-
-        def failed(message: str) -> None:
-            if "cancelled" in message.casefold():
-                speedtest_status.set("Cancelled")
-                speedtest_detail_var.set("Speed test cancelled. Previous completed result preserved.")
-            else:
-                speedtest_status.set("Failed")
-                speedtest_detail_var.set(f"{message} Previous completed result preserved.")
-                set_feedback(f"Speed test failed: {message}", seconds=8)
-                messagebox.showerror("Speed test failed", message)
-            speedtest_refs["progress"].configure(value=0)
-
-        def cleanup() -> None:
-            set_button_state(speedtest_button, True)
-            set_button_state(speedtest_cancel_button, False)
-
-        tasks.submit(
-            "speedtest",
-            work,
-            on_success=finished,
-            on_error=failed,
-            on_finally=cleanup,
-            title="Speed test failed",
-            timeout_seconds=35.0,
-            pass_cancel_event=True,
-        )
-
-    speedtest_button.configure(command=run_speed_test_action)
 
     remembered_pane = str(ui_state.get("last_pane", ""))
     requested_pane = normalize_pane_name(initial_pane or remembered_pane)

@@ -29,10 +29,6 @@ def draw_icon(canvas, name: str, color: str, *, size: int = 18) -> None:
         canvas.create_arc(p(2), p(3), p(16), p(17), start=40, extent=100, style="arc", outline=color, width=1.5)
         canvas.create_arc(p(4.8), p(6.5), p(13.2), p(15), start=40, extent=100, style="arc", outline=color, width=1.5)
         canvas.create_oval(p(7.8), p(11.5), p(10.2), p(13.9), fill=color, outline="")
-    elif name == "speedtest":
-        canvas.create_arc(p(2.5), p(3), p(15.5), p(16), start=30, extent=120, style="arc", outline=color, width=1.5)
-        canvas.create_line(p(9), p(11.5), p(12.8), p(6.5), fill=color, width=1.5, capstyle="round")
-        canvas.create_oval(p(7.8), p(10.3), p(10.2), p(12.7), fill=color, outline="")
     elif name == "diagnostics":
         canvas.create_rectangle(p(2.5), p(3), p(15.5), p(15), outline=color, width=1.4)
         canvas.create_line(p(5), p(7), p(7.5), p(9), p(5), p(11), fill=color, width=1.4, capstyle="round", joinstyle="round")

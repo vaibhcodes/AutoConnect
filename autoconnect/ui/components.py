@@ -258,8 +258,8 @@ class NavItem:
             highlightbackground=colors["sidebar"],
             highlightcolor=colors["focus"],
             takefocus=1,
-            padx=12,
-            pady=8,
+            padx=10,
+            pady=7,
         )
         self.icon = tk.Canvas(
             self.frame,

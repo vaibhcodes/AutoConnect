@@ -180,7 +180,7 @@ def build_overview_model(
             health_rows=(
                 HealthRowModel("connection", "Ethernet connection", "Checking", "Inspecting active adapters.", "idle"),
                 HealthRowModel("connection", "Portal session", "Checking", "Checking portal status.", "idle"),
-                HealthRowModel("speedtest", "Internet access", "Checking", "Evaluating connectivity.", "idle"),
+                HealthRowModel("connection", "Internet access", "Checking", "Evaluating connectivity.", "idle"),
             ),
             agent_status_text="Checking…",
             monitoring_mode_text="—",
@@ -205,7 +205,7 @@ def build_overview_model(
             health_rows=(
                 HealthRowModel("connection", "Ethernet connection", "Not checked", "Waiting for setup completion.", "idle"),
                 HealthRowModel("connection", "Portal session", "Setup required", "Enter portal credentials.", "danger", "settings", "Configure"),
-                HealthRowModel("speedtest", "Internet access", "Not checked", "Will be verified after setup.", "idle"),
+                HealthRowModel("connection", "Internet access", "Not checked", "Will be verified after setup.", "idle"),
             ),
             agent_status_text="Agent stopped",
             monitoring_mode_text="Paused until configured",
@@ -245,7 +245,7 @@ def build_overview_model(
             health_rows=(
                 HealthRowModel("connection", "Ethernet connection", "Unknown", "Agent is not running.", "idle"),
                 HealthRowModel("connection", "Portal session", "Unknown", "Last recorded status is inactive.", "idle"),
-                HealthRowModel("speedtest", "Internet access", "Unknown", "Start agent to verify access.", "idle"),
+                HealthRowModel("connection", "Internet access", "Unknown", "Start agent to verify access.", "idle"),
             ),
             agent_status_text="Agent stopped",
             monitoring_mode_text="Disabled",
@@ -287,7 +287,7 @@ def build_overview_model(
         "Settings" if port_open is False else None,
     )
     internet_row = HealthRowModel(
-        "speedtest",
+        "connection",
         "Internet access",
         "Available" if internet is True else "Inconclusive" if (internet is False and portal_auth is True) else "Unavailable" if internet is False else "Not checked",
         (
@@ -300,8 +300,8 @@ def build_overview_model(
             else "Will be checked once Ethernet is ready."
         ),
         "success" if internet is True else "warning" if internet is False else "idle",
-        "speedtest" if internet is True else None,
-        "Speed Test" if internet is True else None,
+        None,
+        None,
     )
 
     if paused:

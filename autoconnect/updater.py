@@ -296,6 +296,16 @@ def install_downloaded_update(
     raise UpdateError("Automatic installation is currently available only on Windows and macOS.")
 
 
+def format_bytes_human(num_bytes: int) -> str:
+    """Format a byte count into a concise human-readable label."""
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    kb = num_bytes / 1024.0
+    if kb < 1024:
+        return f"{kb:.1f} KB"
+    return f"{kb / 1024.0:.2f} MB"
+
+
 def confirm_installed_version(expected_version: str, *, actual_version: str | None = None) -> bool:
     """Return True if the running application matches the expected updated version."""
     actual = actual_version if actual_version is not None else APP_VERSION
