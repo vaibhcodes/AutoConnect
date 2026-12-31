@@ -62,9 +62,6 @@ try {
         "fractions", "statistics", "cProfile", "profile", "pstats",
         "timeit", "trace", "test", "tkinter.test", "tkinter.tix",
         "setuptools", "pkg_resources", "pip", "wheel", "distutils",
-        "keyring.backends.SecretService", "keyring.backends.kwallet",
-        "keyring.backends.macOS", "keyring.backends.chainer",
-        "keyring.backends.libsecret",
         "PIL.ImageTk", "PIL.ImageQt", "PIL.ImageShow", "PIL.ImageEnhance",
         "PIL.ImageFilter", "PIL.ImageChops", "PIL.ImageCms",
         "PIL.WebPImagePlugin", "PIL.TiffImagePlugin", "PIL.PdfImagePlugin",
@@ -94,8 +91,7 @@ try {
         "--paths", $RepositoryRoot,
         "--paths", $AssetDirectory,
         "--collect-submodules", "autoconnect",
-        "--hidden-import", "keyring.backends.Windows",
-        "--hidden-import", "win32ctypes.pywin32.win32cred",
+        "--collect-submodules", "keyring.backends",
         "--hidden-import", "pystray._win32",
         "--distpath", (Join-Path $BuildRoot "dist"),
         "--workpath", (Join-Path $BuildRoot "work"),
@@ -123,8 +119,10 @@ try {
     Write-Host "Uncompressed Windows app bundle size: $UncompressedMB MB"
 
     $ApplicationExecutable = Join-Path $DistDir "AutoConnect.exe"
-    & $ApplicationExecutable self-test
-    if ($LASTEXITCODE -ne 0) { throw "The packaged Windows application failed its startup self-test." }
+    $SelfTestProc = Start-Process -FilePath $ApplicationExecutable -ArgumentList "self-test" -Wait -PassThru -NoNewWindow
+    if ($SelfTestProc.ExitCode -ne 0) {
+        throw "The packaged Windows application failed its startup self-test (exit code $($SelfTestProc.ExitCode))."
+    }
     Invoke-CodeSigning $ApplicationExecutable
 
     $CompilerCandidates = @(

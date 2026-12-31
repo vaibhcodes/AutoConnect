@@ -32,9 +32,6 @@ EXCLUDED_MODULES=(
     fractions statistics cProfile profile pstats
     timeit trace test tkinter.test tkinter.tix
     setuptools pkg_resources pip wheel distutils
-    keyring.backends.SecretService keyring.backends.kwallet
-    keyring.backends.Windows keyring.backends.chainer
-    keyring.backends.libsecret
     PIL.ImageTk PIL.ImageQt PIL.ImageShow PIL.ImageEnhance
     PIL.ImageFilter PIL.ImageChops PIL.ImageCms
     PIL.WebPImagePlugin PIL.TiffImagePlugin PIL.PdfImagePlugin
@@ -65,8 +62,7 @@ PYINSTALLER_ARGUMENTS=(
     --paths "$REPOSITORY_ROOT"
     --paths "$ASSET_DIRECTORY"
     --collect-submodules autoconnect
-    --hidden-import keyring.backends.macOS
-    --hidden-import keyring.backends.macOS.api
+    --collect-submodules keyring.backends
     --hidden-import pystray._darwin
     --distpath "$BUILD_ROOT/dist"
     --workpath "$BUILD_ROOT/work"
