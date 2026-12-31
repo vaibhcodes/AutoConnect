@@ -58,7 +58,7 @@ try {
         "sqlite3", "xmlrpc", "turtle", "turtledemo", "lib2to3",
         "ensurepip", "venv", "idlelib", "curses", "multiprocessing",
         "asyncio", "ftplib", "imaplib", "poplib", "smtplib", "nntplib",
-        "telnetlib", "cgi", "cgitb", "mailbox", "tarfile", "decimal",
+        "telnetlib", "cgi", "cgitb", "mailbox", "decimal",
         "fractions", "statistics", "cProfile", "profile", "pstats",
         "timeit", "trace", "test", "tkinter.test", "tkinter.tix",
         "setuptools", "pkg_resources", "pip", "wheel", "distutils",

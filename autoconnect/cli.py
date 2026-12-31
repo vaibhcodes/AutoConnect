@@ -131,13 +131,16 @@ def run_doctor() -> int:
 
 def run_packaging_self_test() -> int:
     """Exercise GUI/runtime imports without opening a window."""
-    ensure_dependencies()
     import importlib
     import tkinter
 
+    import keyring as _keyring  # Surface exact ImportError if bundling missed a dependency.
     import pystray
     from PIL import Image
 
+    if _keyring is None:
+        raise RuntimeError("keyring failed to import.")
+    ensure_dependencies()
     if sys.platform == "win32":
         importlib.import_module("keyring.backends.Windows")
     elif sys.platform == "darwin":

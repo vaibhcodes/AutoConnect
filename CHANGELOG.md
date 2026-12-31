@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.5 — 2026-12-31
+
+### Highlights
+
+- Fixed frozen `keyring` loading by keeping stdlib `tarfile` (imported by `jaraco.context`).
+- Reduced packaged app and installer footprint by removing the built-in Speed Test analyzer, excluding unused stdlib/Pillow modules, pruning unused Tcl/Tk data, bundling only the target OS icon, and enabling maximum installer compression (`lzma2/ultra64` on Windows, `zlib-level=9` DMG on macOS).
+- Redesigned the desktop UI into a compact `720 × 520` window with a slim `172px` sidebar, 4 nav items (**Home**, **Connection**, **Diagnostics**, **Preferences**), and a clean centered **Home** status view keeping the `#131B2B` / `#2F4A63` / `#5B91A3` / `#CFEAE0` theme.
+
 ## 1.1.4 — 2026-12-31
 
 ### Highlights

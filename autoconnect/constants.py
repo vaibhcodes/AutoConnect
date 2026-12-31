@@ -13,7 +13,7 @@ from typing import Any
 # with existing WiFi Agent installations, credentials, and startup tasks.
 APP_NAME = "WiFiAgent"
 APP_DISPLAY_NAME = "AutoConnect"
-APP_VERSION = "1.1.4"
+APP_VERSION = "1.1.5"
 
 if getattr(sys, "frozen", False):
     try:
