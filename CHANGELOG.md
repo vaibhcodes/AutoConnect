@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.6 — 2027-01-01
+
+### Highlights
+
+- Added configurable automatic portal re-login (`relogin_interval_seconds`, default **5 minutes / 300s**) so authorized sessions refresh proactively before expiring during gaming or normal usage, with safe backoff on failure and immediate re-login on disconnect or sleep/resume.
+- Added a dedicated **Account (Save ID & Password)** + **Auto-Login & Schedule** layout with a sticky **Test / Save / Save & Auto-Login** footer in **Connection**, plus a direct **Save ID & Password** CTA on **Home** when unconfigured.
+- Added a 5-second logon trigger delay (`<Delay>PT5S</Delay>`) to Windows Scheduled Task startup so Credential Manager and Ethernet drivers are ready immediately after boot.
+- Hardened Ethernet auto-detection (`detect_all_ethernet_ports()`) to scan all built-in, USB-C, and dock Ethernet ports while excluding virtual/VPN adapters (`vEthernet`, `Hyper-V`, `VMware`, `VirtualBox`, `ZeroTier`, `WireGuard`, `Npcap`, `Hamachi`, `Radmin`, `Wintun`).
+
 ## 1.1.5 — 2026-12-31
 
 ### Highlights

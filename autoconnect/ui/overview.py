@@ -183,7 +183,8 @@ def build_overview_tab(
             eth_s = model.health_rows[0].state_text
             portal_s = model.health_rows[1].state_text
             net_s = model.health_rows[2].state_text
-            summary_var.set(f"Ethernet: {eth_s}  ·  Portal: {portal_s}  ·  Internet: {net_s}")
+            sched_suffix = f"  ·  {model.schedule_display}" if model.schedule_display and model.schedule_display != "Not scheduled" else ""
+            summary_var.set(f"Ethernet: {eth_s}  ·  Portal: {portal_s}  ·  Net: {net_s}{sched_suffix}")
 
         primary_action_state["key"] = model.primary_action_key
         primary_action_btn.configure(text=model.primary_action_label)

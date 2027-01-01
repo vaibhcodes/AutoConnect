@@ -123,6 +123,8 @@ class AgentSnapshot:
     stale_after_seconds: int = DEFAULT_STALE_AFTER_SECONDS
     consecutive_login_failures: int = 0
     retry_in_seconds: int = 0
+    relogin_interval_seconds: int = 300
+    next_relogin_in_seconds: int = 0
     process_id: int = 0
     process_created_at: float | None = None
     started_at: str | None = None

@@ -79,6 +79,7 @@ class AgentMonitor:
         self._last_logged_state: tuple[Any, ...] | None = None
         self._login_failures = 0
         self._next_login_at = 0.0
+        self._last_login_mono: float | None = None
         self._keepalive_failures = 0
         self._cycle_generation = 0
         self._last_written_key: tuple[Any, ...] | None = None
@@ -117,6 +118,7 @@ class AgentMonitor:
                 snap.paused,
                 snap.consecutive_login_failures,
                 snap.retry_in_seconds,
+                snap.relogin_interval_seconds,
                 snap.stopped_at,
                 snap.last_login_at,
             )
@@ -298,14 +300,58 @@ class AgentMonitor:
             self._last_logged_state = state_tuple
 
         now_mono = self.services.monotonic()
+        relogin_interval = int(config.get("relogin_interval_seconds", 300) or 0)
+        relogin_due = (
+            relogin_interval > 0
+            and self._last_login_mono is not None
+            and (now_mono - self._last_login_mono) >= relogin_interval
+            and now_mono >= self._next_login_at
+        )
         retry_in = max(0, int(self._next_login_at - now_mono)) if self._next_login_at > 0 else 0
         new_state = AgentState.CHECKING
         message = "Checking connection status"
+        login_timestamp_update: dict[str, Any] = {}
 
-        if ethernet and port_open and portal_authenticated:
+        if ethernet and port_open and relogin_due:
+            self.logger.debug(
+                "Silent scheduled portal re-login interval reached (%ss); refreshing session",
+                relogin_interval,
+            )
+            ok, login_message = client.login()
+            if self._cycle_cancelled(generation):
+                return False
+            if ok:
+                self._last_login_mono = self.services.monotonic()
+                self._reset_login_backoff()
+                self._keepalive_failures = 0
+                retry_in = 0
+                portal_authenticated = True
+                login_timestamp_update["last_login_at"] = utc_now()
+                self.logger.debug("Silent scheduled portal re-login accepted: %s", login_message)
+                new_state = AgentState.INTERNET_AVAILABLE if online else AgentState.INTERNET_INCONCLUSIVE
+                message = (
+                    "Portal session connected; internet available"
+                    if online
+                    else "Portal session connected; internet check is inconclusive"
+                )
+            else:
+                delay = self._schedule_login_retry(config)
+                retry_in = delay
+                if online:
+                    new_state = AgentState.INTERNET_AVAILABLE
+                    message = f"Internet available (re-login failed; retrying in {delay}s)"
+                else:
+                    portal_authenticated = False
+                    new_state = AgentState.RETRY_WAIT
+                    message = f"Scheduled re-login failed; retrying in {delay}s"
+                self.logger.warning("%s: %s", message, login_message)
+
+        elif ethernet and port_open and portal_authenticated:
             self._reset_login_backoff()
             self._keepalive_failures = 0
             retry_in = 0
+            if self._last_login_mono is None:
+                self._last_login_mono = now_mono
             if online:
                 new_state = AgentState.INTERNET_AVAILABLE
                 message = "Portal session connected; internet available"
@@ -317,6 +363,8 @@ class AgentMonitor:
             self._reset_login_backoff()
             self._keepalive_failures += 1
             retry_in = 0
+            if self._last_login_mono is None:
+                self._last_login_mono = now_mono
             new_state = AgentState.INTERNET_AVAILABLE
             message = "Internet available"
             if self._keepalive_failures == 1 or self._keepalive_failures % 5 == 0:
@@ -337,6 +385,7 @@ class AgentMonitor:
                     portal_authenticated=False,
                     internet_available=online,
                     retry_in_seconds=0,
+                    relogin_interval_seconds=relogin_interval,
                     last_check_at=utc_now(),
                 )
                 ok, login_message = client.login()
@@ -345,11 +394,13 @@ class AgentMonitor:
                 if ok:
                     self.logger.info("Portal login accepted: %s", login_message)
                     portal_authenticated = True
+                    self._last_login_mono = self.services.monotonic()
+                    login_timestamp_update["last_login_at"] = utc_now()
                     self._publish(
                         expected_generation=generation,
                         state=AgentState.SESSION_ACTIVE,
                         message="Portal session authenticated; verifying internet access",
-                        last_login_at=utc_now(),
+                        last_login_at=login_timestamp_update["last_login_at"],
                     )
                     if not self.stop_event.wait(3) and not self._cycle_cancelled(generation):
                         online = self.services.internet_available()
@@ -375,17 +426,25 @@ class AgentMonitor:
                 message = f"Waiting {retry_in}s before the next login attempt"
         elif ethernet and not port_open:
             self._reset_login_backoff()
+            self._last_login_mono = None
             retry_in = 0
             new_state = AgentState.PORTAL_UNREACHABLE
             message = "Ethernet connected; portal port is unreachable"
         else:
             self._reset_login_backoff()
+            self._last_login_mono = None
             retry_in = 0
             new_state = AgentState.WAITING_FOR_ETHERNET
             message = "Waiting for the selected Ethernet interface"
 
         if route_mismatch:
             message = f"{message} (default route uses a different interface)"
+
+        next_relogin_in = (
+            max(0, int(relogin_interval - (self.services.monotonic() - self._last_login_mono)))
+            if (relogin_interval > 0 and self._last_login_mono is not None and ethernet and port_open)
+            else 0
+        )
 
         published = self._publish(
             expected_generation=generation,
@@ -403,6 +462,9 @@ class AgentMonitor:
             stale_after_seconds=stale_after,
             consecutive_login_failures=self._login_failures,
             retry_in_seconds=retry_in,
+            relogin_interval_seconds=relogin_interval,
+            next_relogin_in_seconds=next_relogin_in,
+            **login_timestamp_update,
         )
         return published and bool(online or portal_authenticated)
 
@@ -440,7 +502,8 @@ class AgentMonitor:
                     last_mono = now_mono
                     # Detect system sleep/resume when wall clock jumps far past monotonic elapsed time.
                     if wall_delta - mono_delta > max(30.0, interval * 1.5):
-                        self.logger.info("System resume detected (gap=%.1fs); scheduling immediate check", wall_delta - mono_delta)
+                        self.logger.info("System resume detected (gap=%.1fs); scheduling immediate re-login check", wall_delta - mono_delta)
+                        self._last_login_mono = None
                         break
                     if now_mono >= next_heartbeat:
                         self._emit_heartbeat()

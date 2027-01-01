@@ -62,13 +62,28 @@ def _mac_wireless_interfaces() -> frozenset[str]:
     return macos_platform.wireless_interfaces()
 
 
+_EXCLUDED_INTERFACE_TERMS = (
+    "wi-fi", "wifi", "wlan", "wireless", "airport", "loopback", "bluetooth",
+    "docker", "veth", "vethernet", "virbr", "vmnet", "vmware", "virtualbox",
+    "hyper-v", "virtual", "tailscale", "zerotier", "wireguard", "wintun",
+    "npcap", "hamachi", "radmin", "vpn", "teredo", "isatap", "utun", "tun", "tap",
+    "pseudo-interface",
+)
+
+_PRIORITY_ETHERNET_TERMS = (
+    "ethernet", "lan", "gbe", "asix", "realtek", "thunderbolt", "usb", "local area connection",
+)
+
+
+def _wired_sort_key(name: str) -> tuple[int, str]:
+    lower = name.casefold()
+    prioritized = 0 if any(term in lower for term in _PRIORITY_ETHERNET_TERMS) else 1
+    return (prioritized, lower)
+
+
 def _looks_wired(name: str) -> bool:
     lower = name.casefold()
-    excluded = (
-        "wi-fi", "wifi", "wlan", "wireless", "airport", "loopback", "bluetooth",
-        "docker", "veth", "virbr", "vmnet", "virtual", "tailscale", "utun", "tun", "tap",
-    )
-    if any(word in lower for word in excluded):
+    if any(word in lower for word in _EXCLUDED_INTERFACE_TERMS):
         return False
     if sys.platform == "darwin" and name in _mac_wireless_interfaces():
         return False
@@ -78,15 +93,22 @@ def _looks_wired(name: str) -> bool:
             return False
         if (interface_path / "device").exists():
             return True
-        return lower.startswith(("eth", "en", "eno", "ens", "enp", "bond"))
+        return lower.startswith(("eth", "en", "eno", "ens", "enp", "enx", "bond"))
     return True
 
 
 def wired_interfaces(configured: str = "auto") -> list[str]:
+    """Return active Ethernet ports, scanning all laptop ports when ``configured == 'auto'``."""
     active = active_interfaces()
     if configured and configured != "auto":
         return [configured] if configured in active else []
-    return [name for name in active if _looks_wired(name)]
+    detected = [name for name in active if _looks_wired(name)]
+    return sorted(detected, key=_wired_sort_key)
+
+
+def detect_all_ethernet_ports() -> list[str]:
+    """Scan all active physical Ethernet ports (built-in, USB-C, Thunderbolt docks)."""
+    return wired_interfaces("auto")
 
 
 def portal_port_open(host: str, port: int, timeout: float = 3.0) -> bool:

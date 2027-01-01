@@ -28,6 +28,7 @@ class AppConfig:
     portal_host: str = "192.168.1.2"
     portal_port: int = 8090
     check_interval_seconds: int = 45
+    relogin_interval_seconds: int = 300
     login_backoff_max_seconds: int = 600
     network_interface: str = "auto"
     allow_self_signed_portal: bool = False
@@ -138,15 +139,18 @@ def validate_config(
     try:
         port = int(config.get("portal_port", 0))
         interval = int(config.get("check_interval_seconds", 0))
+        relogin_interval = int(config.get("relogin_interval_seconds", 300))
         max_backoff = int(config.get("login_backoff_max_seconds", 0))
         revision = int(config.get("config_revision", 0) or 0)
         schema_version = int(config.get("schema_version", CONFIG_SCHEMA_VERSION) or CONFIG_SCHEMA_VERSION)
     except (TypeError, ValueError) as exc:
-        raise ConfigurationError("Port, interval, and retry limit must be whole numbers.") from exc
+        raise ConfigurationError("Port, interval, re-login interval, and retry limit must be whole numbers.") from exc
     if not 1 <= port <= 65535:
         raise ConfigurationError("Portal port must be between 1 and 65535.")
     if not 15 <= interval <= 3600:
         raise ConfigurationError("Check interval must be between 15 and 3600 seconds.")
+    if relogin_interval != 0 and not 60 <= relogin_interval <= 3600:
+        raise ConfigurationError("Auto re-login interval must be 0 (off) or between 60 and 3600 seconds.")
     if not 30 <= max_backoff <= 3600:
         raise ConfigurationError("Maximum login retry delay must be between 30 and 3600 seconds.")
     interface = str(config.get("network_interface", "auto")).strip() or "auto"
@@ -167,6 +171,7 @@ def validate_config(
         "portal_host": host,
         "portal_port": port,
         "check_interval_seconds": interval,
+        "relogin_interval_seconds": relogin_interval,
         "login_backoff_max_seconds": max_backoff,
         "network_interface": interface,
         "allow_self_signed_portal": allow_self_signed,

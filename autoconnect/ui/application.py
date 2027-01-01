@@ -53,7 +53,11 @@ from autoconnect.ui.icons import draw_icon
 from autoconnect.ui.onboarding import header_subtitle_text, password_hint_text, startup_description
 from autoconnect.ui.overview import build_overview_tab
 from autoconnect.ui.preferences import build_preferences_tab
-from autoconnect.ui.settings import build_settings_tab
+from autoconnect.ui.settings import (
+    build_settings_tab,
+    relogin_label_for_seconds,
+    relogin_seconds_for_label,
+)
 from autoconnect.ui.theme import (
     THEME_MODES,
     build_palette,
@@ -347,6 +351,9 @@ def show_setup_ui(
     host = tk.StringVar(value=str(config["portal_host"]))
     port = tk.StringVar(value=str(config["portal_port"]))
     interval = tk.StringVar(value=str(config["check_interval_seconds"]))
+    relogin_interval_var = tk.StringVar(
+        value=relogin_label_for_seconds(int(config.get("relogin_interval_seconds", 300)))
+    )
     max_backoff = tk.StringVar(value=str(config["login_backoff_max_seconds"]))
     interface = tk.StringVar(value=str(config.get("network_interface", "auto")))
     insecure = tk.BooleanVar(value=bool(config.get("allow_self_signed_portal", False)))
@@ -518,6 +525,8 @@ def show_setup_ui(
         on_refresh_interfaces=refresh_interfaces,
         on_remove_credential=on_remove_credential,
         is_visible=lambda: current_pane["value"] == "connection",
+        relogin_interval_var=relogin_interval_var,
+        start_at_login_var=start_at_login_var,
     )
 
     diag_auto_refresh_var = tk.BooleanVar(value=False)
@@ -723,6 +732,7 @@ def show_setup_ui(
                 "portal_host": host.get(),
                 "portal_port": port.get(),
                 "check_interval_seconds": interval.get(),
+                "relogin_interval_seconds": relogin_seconds_for_label(relogin_interval_var.get()),
                 "login_backoff_max_seconds": max_backoff.get(),
                 "network_interface": interface.get(),
                 "allow_self_signed_portal": insecure.get(),
@@ -957,31 +967,31 @@ def show_setup_ui(
 
     test_button = ttk.Button(
         settings_actions,
-        text="Test Connection" if is_macos else "Test connection",
+        text="Test",
         command=test_now,
         style="Action.TButton",
     )
     test_button.pack(side="left")
     save_install_button = ttk.Button(
         settings_actions,
-        text="Save & Install at Login" if is_macos else "Save & install",
+        text="Save & Auto-Login",
         command=install,
         style="Accent.TButton",
     )
     save_install_button.pack(side="right")
     save_button = ttk.Button(
         settings_actions,
-        text="Save" if is_macos else "Save settings",
+        text="Save",
         command=save,
         style="Action.TButton",
     )
-    save_button.pack(side="right", padx=(0, 8))
+    save_button.pack(side="right", padx=(0, 6))
 
     remembered_pane = str(ui_state.get("last_pane", ""))
     requested_pane = normalize_pane_name(initial_pane or remembered_pane)
     if setup_required["value"]:
         select_pane("connection")
-        schedule_after("focus_password", 100, password_entry.focus_set)
+        schedule_after("focus_username", 100, (settings_refs["username_entry"] if not username.get().strip() else password_entry).focus_set)
     else:
         select_pane(requested_pane)
 

@@ -201,7 +201,7 @@ def build_overview_model(
             adapter_full="No adapter selected yet",
             last_check_display="Never",
             primary_action_key="settings",
-            primary_action_label="Open connection settings",
+            primary_action_label="Save ID & Password",
             health_rows=(
                 HealthRowModel("connection", "Ethernet connection", "Not checked", "Waiting for setup completion.", "idle"),
                 HealthRowModel("connection", "Portal session", "Setup required", "Enter portal credentials.", "danger", "settings", "Configure"),
@@ -227,7 +227,16 @@ def build_overview_model(
     last_check_display = format_relative_time(data.get("last_check_at"), now=now)
     last_auth_display = format_relative_time(data.get("last_login_at"), now=now)
     retry_seconds = int(data.get("retry_in_seconds") or 0)
-    schedule_display = f"Retry in {retry_seconds}s" if (running and retry_seconds > 0) else ("On schedule" if running and not paused else "Not scheduled")
+    relogin_interval = int(data.get("relogin_interval_seconds") if data.get("relogin_interval_seconds") is not None else 300)
+    if running and retry_seconds > 0:
+        schedule_display = f"Retry in {retry_seconds}s"
+    elif running and not paused and relogin_interval > 0:
+        mins = relogin_interval // 60
+        schedule_display = f"Re-login: {mins}m" if (relogin_interval % 60 == 0 and mins >= 1) else f"Re-login: {relogin_interval}s"
+    elif running and not paused:
+        schedule_display = "Re-login: Off"
+    else:
+        schedule_display = "Not scheduled"
 
     # Never report green connected state if the agent is stopped or snapshot is missing.
     if not running or not data or raw_state == AgentState.STOPPED.value or raw_phase == "stopped":
@@ -357,7 +366,7 @@ def build_overview_model(
             adapter_full=adapter_full,
             last_check_display=last_check_display,
             primary_action_key="settings",
-            primary_action_label="Open connection settings",
+            primary_action_label="Save ID & Password",
             health_rows=(eth_row, portal_row, internet_row),
             agent_status_text="Agent running",
             monitoring_mode_text="Enabled",
@@ -399,7 +408,7 @@ def build_overview_model(
             adapter_full=adapter_full,
             last_check_display=last_check_display,
             primary_action_key="settings",
-            primary_action_label="Open connection settings",
+            primary_action_label="Open Settings",
             health_rows=(eth_row, portal_row, internet_row),
             agent_status_text="Agent running",
             monitoring_mode_text="Enabled",
@@ -420,7 +429,7 @@ def build_overview_model(
             adapter_full=adapter_full,
             last_check_display=last_check_display,
             primary_action_key="settings",
-            primary_action_label="Open connection settings",
+            primary_action_label="Open Settings",
             health_rows=(eth_row, portal_row, internet_row),
             agent_status_text="Agent running",
             monitoring_mode_text="Enabled",

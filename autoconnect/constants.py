@@ -13,7 +13,7 @@ from typing import Any
 # with existing WiFi Agent installations, credentials, and startup tasks.
 APP_NAME = "WiFiAgent"
 APP_DISPLAY_NAME = "AutoConnect"
-APP_VERSION = "1.1.5"
+APP_VERSION = "1.1.6"
 
 if getattr(sys, "frozen", False):
     try:
@@ -31,6 +31,8 @@ WINDOWS_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 CONFIG_SCHEMA_VERSION = 2
 
+DEFAULT_RELOGIN_INTERVAL_SECONDS = 300
+
 DEFAULT_CONFIG: dict[str, Any] = {
     "schema_version": CONFIG_SCHEMA_VERSION,
     "username": "",
@@ -38,6 +40,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "portal_host": "192.168.1.2",
     "portal_port": 8090,
     "check_interval_seconds": 45,
+    "relogin_interval_seconds": DEFAULT_RELOGIN_INTERVAL_SECONDS,
     "login_backoff_max_seconds": 600,
     "network_interface": "auto",
     "allow_self_signed_portal": False,
