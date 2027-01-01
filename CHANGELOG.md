@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.7 — 2027-01-01
+
+### Highlights
+
+- Fixed cross-platform CI test execution for Windows Ethernet adapter-name detection on Ubuntu runners.
+- Ships all `1.1.6` features: silent 5-minute auto re-login (`relogin_interval_seconds = 300`), dedicated **Save ID & Password** + sticky **Save & Auto-Login** footer, 5-second Windows logon startup delay, and all-port Ethernet auto-detection.
+
 ## 1.1.6 — 2027-01-01
 
 ### Highlights

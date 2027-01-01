@@ -189,7 +189,10 @@ class AutoLoginAndMultiPortTests(unittest.TestCase):
             "vEthernet (WSL)",
             "WireGuard Tunnel",
         ]
-        with patch("autoconnect.connectivity.active_interfaces", return_value=fake_active):
+        with (
+            patch("autoconnect.connectivity.active_interfaces", return_value=fake_active),
+            patch("autoconnect.connectivity.sys.platform", "win32"),
+        ):
             ports = detect_all_ethernet_ports()
             self.assertEqual(
                 ports,
